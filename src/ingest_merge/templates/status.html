@@ -1,0 +1,42 @@
+{% macro table(title, rows) %}
+<section>
+  <h2>{{ title }}</h2>
+  {% if rows %}
+  <table>
+    <thead><tr>{% for key in rows[0] %}<th scope="col">{{ key }}</th>{% endfor %}</tr></thead>
+    <tbody>
+      {% for row in rows %}
+      <tr>{% for value in row.values() %}<td>{{ value }}</td>{% endfor %}</tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>None.</p>
+  {% endif %}
+</section>
+{% endmacro %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ingest status</title>
+  <style>
+    body { font: 14px/1.4 system-ui, sans-serif; margin: 2rem; color: #1b1b1b; background: #fff; }
+    table { border-collapse: collapse; margin-bottom: 1rem; }
+    th, td { border: 1px solid #767676; padding: 2px 8px; text-align: left; }
+    @media (prefers-color-scheme: dark) {
+      body { color: #eaeaea; background: #151515; }
+      th, td { border-color: #8a8a8a; }
+    }
+  </style>
+</head>
+<body>
+  <h1>Ingest status: {{ tenant }}</h1>
+  {{ table("Record counts", [report.counts]) }}
+  {{ table("Ingest runs", report.runs) }}
+  {{ table("Flags by kind", report.flags) }}
+  {{ table("Rejected rows", report.rejects) }}
+  {{ table("Review candidates", report.review_candidates) }}
+</body>
+</html>

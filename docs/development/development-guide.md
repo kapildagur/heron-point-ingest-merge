@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | Document | Development guide |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Approved |
 | Owner | ingest-merge contributors |
 | Last updated | 2026-12-23 |
@@ -24,7 +24,8 @@ to 3.12 in `.python-version`.
 | --- | --- |
 | `make dev` | Starts the database and runs the API with reload |
 | `make fmt` | Formats and applies safe lint fixes |
-| `make check` | Lint, strict types, layering, security scan |
+| `make check` | Lock check, lint, strict types, layering, security scan |
+| `make lock-check` | Fails when `uv.lock` does not match `pyproject.toml` |
 | `make audit` | Known vulnerabilities in locked dependencies |
 | `make migrate` | Applies pending Alembic revisions to the database in `INGEST_DATABASE_URL` |
 | `make migration m="..."` | Generates a revision from the models |
@@ -32,6 +33,7 @@ to 3.12 in `.python-version`.
 | `make test-int` | Integration tests against the compose database |
 | `make test-e2e` | Starts the server and calls it over HTTP |
 | `make test-all` | Every level with a 95 percent line and branch coverage gate |
+| `make test-lowest` | The suite with every runtime dependency at its lowest allowed version |
 | `make build` | Wheel and sdist |
 | `make image` | Container image |
 | `make docs` | Builds this site in strict mode |
@@ -53,26 +55,37 @@ to 3.12 in `.python-version`.
 
 | Job | Runs |
 | --- | --- |
-| `static` | Lint, types, layering, security scan, dependency audit, markdownlint |
+| `static` | Lock check, lint, types, layering, security scan, dependency audit, markdownlint |
 | `test` | `make test-all` on Python 3.12 and 3.13 with a PostgreSQL service |
+| `lowest` | `make test-lowest` on Python 3.12 with a PostgreSQL service |
 | `package` | Wheel build, install into a clean environment, image build |
 | `docs` | Strict site build and diagram comparison |
 | CodeQL, dependency review | Code scanning and pull request dependency checks |
 
-## 6. Database revisions
+## 6. Dependencies
+
+The exact versions are in `uv.lock`, which is committed. Installs in CI, in the image and on
+Read the Docs use `uv sync --locked`, which fails when the lock is out of date.
+
+A lower bound in `pyproject.toml` is a version the suite passes against, and `make test-lowest`
+proves it. Raise a bound when the code starts to need a newer release. An upper bound is added
+only with a comment that gives its reason. The container image is pinned by digest, uv by
+version, and every GitHub Action by commit. Dependabot proposes updates to each of them weekly.
+
+## 7. Database revisions
 
 Change the models in `src/ingest_merge/db/models.py`, then run
 `make migration m="Describe the change"` to have Alembic propose a revision. Review it and keep
 its `downgrade`. The service applies pending revisions at start-up. The migration tests run every
 revision up and down and compare the models with the migrated schema.
 
-## 7. Releases
+## 8. Releases
 
 A "Prepare X.Y.Z" change sets the version in `pyproject.toml` and `ingest_merge/__init__.py` and
 dates the changelog section. Versions follow semantic versioning; a release that breaks
 compatibility goes out as a release candidate first.
 
-## 8. Commit rules
+## 9. Commit rules
 
 Short imperative subject, ASCII only, one change per pull request. The quality gate passes
 before every commit.

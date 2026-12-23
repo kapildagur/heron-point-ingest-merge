@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | Document | Test plan |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Approved |
 | Owner | ingest-merge contributors |
 | Last updated | 2026-12-23 |
@@ -46,7 +46,7 @@ directory.
 | Environment | Database | Command |
 | --- | --- | --- |
 | Local | `docker compose up -d db` | `make test-all` |
-| Continuous integration | A PostgreSQL 17 service container | `make test-all` on Python 3.12 and 3.13 |
+| Continuous integration | A PostgreSQL 17 service container | `make test-all` on Python 3.12 and 3.13, and `make test-lowest` on Python 3.12 |
 
 Warnings are errors. Line and branch coverage must be at least 95 percent, with subprocesses
 measured.
@@ -71,13 +71,14 @@ measured.
 | ING-07 | `test_an_older_snapshot_never_overwrites_a_newer_one`, `test_a_newer_snapshot_updates_the_row`, `test_an_older_snapshot_is_ignored` |
 | ING-08 | `test_the_status_page_shows_runs_and_rejects_for_the_tenant` |
 | ING-09, ING-10 | Planned for 0.3 |
-| MRG-01 | `test_nickname_variants_with_the_same_last_name_year_and_phone_merge`, `test_nickname_variants_with_the_same_last_name_year_and_phone_become_one_record`, `test_nickname_variants_are_assigned_to_one_golden_record` |
+| MRG-01 | `test_nickname_variants_with_the_same_last_name_year_and_phone_merge`, `test_nickname_variants_with_the_same_last_name_year_and_phone_become_one_record`, `test_nickname_variants_are_assigned_to_one_golden_record`, `test_names_of_one_formal_name_are_equivalent`, `test_a_shared_nickname_does_not_make_two_formal_names_equivalent`, `test_matching_ignores_case_and_surrounding_space`, `test_a_blank_name_is_never_equivalent` |
 | MRG-02 | `test_same_last_name_year_and_phone_with_unrelated_first_names_is_a_candidate_only`, `test_a_near_match_is_listed_for_review_and_not_merged`, `test_a_near_match_is_recorded_for_review_and_not_merged` |
 | MRG-03 | `test_a_deceased_member_is_never_merged_automatically`, `test_a_deceased_member_is_not_merged_with_a_living_variant` |
 | MRG-04 | `test_open_gaps_are_the_union_of_every_member` |
 | MRG-05 | `test_the_newer_snapshot_wins_a_conflicting_field_and_the_conflict_is_listed` |
 | MRG-06, MRG-07 | `test_nickname_variants_with_the_same_last_name_year_and_phone_become_one_record`, `test_a_merge_found_on_a_later_page_joins_the_records` |
 | MRG-08 | Planned for 0.3 |
+| MRG-09 | `test_a_row_without_nicknames_is_refused`, `test_a_repeated_formal_name_is_refused`, `test_a_blank_cell_is_refused`, `test_the_packaged_directory_covers_the_sample_pairs`, `test_a_directory_file_can_replace_the_packaged_one`, `test_a_missing_directory_file_stops_the_start_and_names_the_path`, `test_a_bad_row_names_the_file_and_the_row`, `test_comments_and_blank_lines_in_the_file_are_ignored`, `test_the_app_refuses_to_start_with_a_bad_nickname_file` |
 | CNS-01, CNS-02 | `test_any_opt_out_makes_the_record_do_not_contact_even_from_an_older_snapshot`, `test_a_merge_with_an_opt_out_in_either_source_is_do_not_contact`, `test_a_later_snapshot_clearing_an_opt_out_does_not_clear_do_not_contact_of_a_merge`, `test_an_unreadable_deceased_date_still_blocks_contact` |
 | CNS-03 | `test_the_worklist_excludes_deceased_and_opted_out_members` |
 | CNS-04 | `test_a_blank_opt_out_is_listed_with_a_note_and_ranks_below_a_recorded_no`, `test_consent_unknown_ranks_below_a_recorded_no` |
@@ -101,6 +102,7 @@ measured.
 | NFR-05 | The coverage gate in CI |
 | NFR-06 | Reviewed in the architecture document |
 | NFR-07 | `test_upgrade_creates_the_schema_at_the_latest_revision`, `test_upgrading_twice_applies_nothing_the_second_time`, `test_downgrade_removes_everything_the_upgrade_created`, `test_revisions_form_one_linear_history`, `test_models_and_revisions_describe_the_same_schema` |
+| NFR-08 | `make test-lowest`: the whole suite with every runtime dependency at its declared lower bound |
 
 ## 7. Test data
 

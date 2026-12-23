@@ -19,6 +19,23 @@ def pytest_collection_modifyitems(items: Iterable[pytest.Item]) -> None:
                 item.add_marker(getattr(pytest.mark, level))
 
 
+TENANT_TOKENS = '{"heron-point": "unit-test-token-0123456789"}'
+
+
+@pytest.fixture
+def anyio_backend() -> str:
+    """Run async tests on asyncio only."""
+    return "asyncio"
+
+
+@pytest.fixture
+def service_env(monkeypatch: pytest.MonkeyPatch) -> pytest.MonkeyPatch:
+    """Set the required settings that need no database."""
+    monkeypatch.setenv("INGEST_DATABASE_URL", "postgresql://u:p@127.0.0.1:1/d")
+    monkeypatch.setenv("INGEST_TENANT_TOKENS", TENANT_TOKENS)
+    return monkeypatch
+
+
 @pytest.fixture
 def database_url() -> str:
     """The database for integration and end-to-end tests; the test fails when it is not set."""

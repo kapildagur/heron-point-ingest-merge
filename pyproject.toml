@@ -11,10 +11,15 @@ requires-python = ">=3.12"
 license = "MIT"
 authors = [{ name = "ingest-merge contributors" }]
 dependencies = [
-    "fastapi>=0.115",
+    "fastapi>=0.140.3",
     "uvicorn[standard]>=0.30",
-    "psycopg[binary,pool]>=3.2",
+    "psycopg[binary]>=3.2",
     "pydantic-settings>=2.5",
+    "alembic>=1.14",
+    "sqlalchemy[asyncio]>=2.0.36",
+    "asgi-correlation-id>=5.0.1",
+    "python-json-logger>=4.2.0",
+    "jinja2>=3.1.6",
 ]
 
 [dependency-groups]
@@ -59,9 +64,34 @@ ignore = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
+"src/ingest_merge/routers/**" = [
+    "TC001", # FastAPI resolves route annotations at runtime, so these imports must stay real
+    "TC002", # same reason
+    "TC003", # same reason
+]
+"src/ingest_merge/dependencies.py" = [
+    "TC001", # same reason
+    "TC002", # same reason
+    "TC003", # same reason
+]
+"src/ingest_merge/security.py" = [
+    "TC001", # same reason
+    "TC002", # same reason
+    "TC003", # same reason
+]
+"src/ingest_merge/exception_handlers.py" = [
+    "TC001", # FastAPI resolves route annotations at runtime, so these imports must stay real
+    "TC002", # same reason
+    "TC003", # same reason
+]
 "tests/**" = [
     "S101",    # assert is how pytest checks behaviour
+    "S105",    # tests use fixed throwaway credentials
+    "S106",    # same reason
     "PLR2004", # expected values in assertions are literals
+    "PLR0913", # data builders take one keyword per field
+    "ARG001",  # fixtures are requested for their side effects
+    "ARG002",  # fakes implement protocols and ignore some arguments
     "D",       # test names are the documentation
     "ANN",     # fixtures and tests are typed by mypy inference
 ]
@@ -70,7 +100,11 @@ ignore = [
 convention = "google"
 
 [tool.ruff.lint.flake8-type-checking]
-runtime-evaluated-base-classes = ["pydantic_settings.BaseSettings"]
+runtime-evaluated-base-classes = [
+    "pydantic_settings.BaseSettings",
+    "pydantic.BaseModel",
+    "sqlalchemy.orm.DeclarativeBase",
+]
 
 # ---------------------------------------------------------------- mypy
 [tool.mypy]
@@ -97,11 +131,15 @@ markers = [
 branch = true
 source = ["ingest_merge"]
 patch = ["subprocess"]
+# SQLAlchemy runs its async calls in greenlets, which coverage traces only when told to.
+concurrency = ["thread", "greenlet"]
+# Alembic loads these files by path. The migration tests run every revision up and down.
+omit = ["*/db/migrations/*"]
 
 [tool.coverage.report]
 fail_under = 95
 show_missing = true
-exclude_also = ["if TYPE_CHECKING:"]
+exclude_also = ["if TYPE_CHECKING:", "class .*\\(Protocol\\):"]
 
 # ------------------------------------------------------------- bandit
 [tool.bandit]
@@ -111,14 +149,32 @@ exclude_dirs = ["tests", ".venv"]
 [tool.importlinter]
 root_package = "ingest_merge"
 include_external_packages = true
-
 [[tool.importlinter.contracts]]
-name = "Layers: api, then infra, then core"
+name = "Layers: web, then persistence, then settings, then domain"
 type = "layers"
-layers = ["ingest_merge.api", "ingest_merge.infra", "ingest_merge.core"]
+layers = [
+    "ingest_merge.main",
+    "ingest_merge.routers",
+    "ingest_merge.security",
+    "ingest_merge.dependencies",
+    "ingest_merge.exception_handlers | ingest_merge.middleware",
+    "ingest_merge.schemas | ingest_merge.responses",
+    "ingest_merge.db | ingest_merge.logging_config",
+    "ingest_merge.config | ingest_merge.reference_data",
+    "ingest_merge.domain",
+]
 
 [[tool.importlinter.contracts]]
-name = "The core imports no web framework, driver or settings library"
+name = "The domain imports no web framework, ORM, driver or settings library"
 type = "forbidden"
-source_modules = ["ingest_merge.core"]
-forbidden_modules = ["fastapi", "starlette", "uvicorn", "psycopg", "psycopg_pool", "pydantic_settings"]
+source_modules = ["ingest_merge.domain"]
+forbidden_modules = [
+    "fastapi", "starlette", "uvicorn", "pydantic_settings", "sqlalchemy", "psycopg",
+    "alembic", "jinja2",
+]
+
+[[tool.importlinter.contracts]]
+name = "Persistence imports no web framework"
+type = "forbidden"
+source_modules = ["ingest_merge.db"]
+forbidden_modules = ["fastapi", "starlette", "uvicorn", "jinja2"]

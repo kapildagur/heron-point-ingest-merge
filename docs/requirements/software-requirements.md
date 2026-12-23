@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | Document | Software requirements specification |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Approved |
 | Owner | ingest-merge contributors |
 | Last updated | 2026-12-23 |
@@ -30,6 +30,8 @@ meets it.
 | Do-not-contact | A golden record state meaning no agent may contact the person. |
 | Consent unknown | The export has a blank `outreach_opt_out` for the person. |
 | Gap | A quality measure code in `open_gaps`: BCS-E, COL-E or CBP. |
+| Formal name | A first name that other first names are short for or spell differently, such as Michael for Mike. |
+| Nickname-equivalent | Two first names are equal, or both belong to the same formal name. Alex belongs to Alexander and to Alejandro, and those two are not equivalent. |
 
 ## 3. Users, environment and constraints
 
@@ -82,6 +84,7 @@ Priority is M (must), S (should) or C (could).
 | MRG-06 | A golden record shall keep the source `member_key` of every member merged into it. | M | 0.2 |
 | MRG-07 | A merge shall be stored as a link, so that it can be split and the record rebuilt. | S | 0.2 |
 | MRG-08 | An operator shall be able to split a merge. | S | 0.3 |
+| MRG-09 | The service shall read its nickname directory from a data file at start-up, and an empty row or a repeated formal name shall stop the start with the row named. | M | 0.2 |
 
 ### 4.3 Consent and suppression (CNS)
 
@@ -127,6 +130,7 @@ Priority is M (must), S (should) or C (could).
 | NFR-05 | Line and branch coverage shall be at least 95 percent. | CI gate |
 | NFR-06 | The design shall scale to 5 million source records per tenant by queueing page ingest. | Architecture note |
 | NFR-07 | Every database revision shall have a downgrade, and the tests shall apply each revision up and down. | Migration tests |
+| NFR-08 | The declared lower bound of every runtime dependency shall be a version that the whole test suite passes against. | The lowest-version job in CI |
 
 ## 6. Out of scope
 
@@ -139,7 +143,7 @@ An end-user worklist interface, outbound contact, and any real PHI.
 | OI-01 | Export rows carry no per-record update time. Is the page snapshot date acceptable as the event time? | Data Integration Lead |
 | OI-02 | When two merged members have different care managers, which wins? The rule is the more recent contact. | Data Integration Lead |
 | OI-03 | Who may clear a do-not-contact flag, and how? | Compliance |
-| OI-04 | Who owns the nickname list used by MRG-01? | Data Integration Lead |
+| OI-04 | Who owns the nickname data file used by MRG-01, and how is it extended? | Data Integration Lead |
 | OI-05 | Does production use one token per tenant as in ADR-0008, or signed tokens from an identity provider? | Data Integration Lead |
 | OI-06 | Does the source API accept a changed-since filter? The incremental pull in the architecture depends on it. | Data Integration Lead |
 | OI-07 | Each source assigns its own keys, and the export names no source. With several feeds a source name must join the key, or two feeds may collide. Planned for 0.3. | Data Integration Lead |

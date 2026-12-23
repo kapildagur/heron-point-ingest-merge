@@ -20,6 +20,7 @@ services:
     build: .
     environment:
       INGEST_DATABASE_URL: postgresql://ingest:${POSTGRES_PASSWORD:-ingest-local-only}@db:5432/ingest
+      INGEST_TENANT_TOKENS: '{"heron-point": "local-dev-token-0123456789"}'
     ports:
       - "127.0.0.1:8000:8000"
     depends_on:

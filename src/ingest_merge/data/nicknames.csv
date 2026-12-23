@@ -1,0 +1,54 @@
+# One formal name per row, followed by its nicknames and variant spellings.
+# Two first names match when both belong to the same formal name, so Alex matches Alexander
+# and Alejandro, and those two do not match each other. Add rows here or point
+# INGEST_NICKNAME_FILE at a longer list. Keep this list closed: a missed duplicate costs less
+# than a wrong merge.
+Michael,Mike,Mikey,Mick
+Katherine,Catherine,Kathryn,Kate,Katie,Kathy,Kat
+Guadalupe,Lupe,Lupita
+Elizabeth,Liz,Lizzie,Beth,Eliza,Betty,Libby
+William,Bill,Billy,Will,Willy
+Margaret,Maggie,Peggy,Peg,Meg
+Alejandro,Alex,Alejo
+Alexander,Alex,Xander
+Alexandra,Alex,Lexi
+Francisco,Paco,Pancho,Frank
+Frances,Fran,Frankie
+Patricia,Pat,Patty,Trish
+Patrick,Pat,Paddy
+Dolores,Lola,Lolita,Dee
+Jonathan,Jon,Jonny
+Raymond,Ray
+Desmond,Des
+Stanley,Stan
+Harold,Harry,Hal
+Walter,Walt,Wally
+Curtis,Curt
+Vernon,Vern
+Lucia,Lucy
+Robert,Rob,Bob,Bobby,Robbie
+Richard,Rick,Rich,Dick,Ricky
+Ricardo,Rico,Ricky
+James,Jim,Jimmy,Jamie
+John,Jack,Johnny
+Joseph,Joe,Joey
+Thomas,Tom,Tommy
+Charles,Charlie,Chuck
+Edward,Ed,Eddie,Ted
+Daniel,Dan,Danny
+Matthew,Matt
+Christopher,Chris
+Anthony,Tony
+Steven,Stephen,Steve
+Kenneth,Ken,Kenny
+Deborah,Debbie,Deb
+Susan,Sue,Susie
+Jennifer,Jen,Jenny
+Rebecca,Becky,Becca
+Jacqueline,Jackie
+Barbara,Barb,Barbie
+Dorothy,Dot,Dottie
+Eduardo,Edu,Lalo
+Roberto,Beto,Berto
+Guillermo,Memo
+Jesus,Chuy

@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | Document | Detailed design |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Approved |
 | Owner | ingest-merge contributors |
 | Last updated | 2026-12-23 |
@@ -23,6 +23,8 @@ so it can be read and tested without the framework.
 | --- | --- |
 | `main.py` | `create_app`: builds the settings, the logging, the engine lifespan, the routers, the exception handlers and the middleware |
 | `config.py` | `Settings` and `load_settings` |
+| `reference_data.py` | `load_nicknames`: reads the nickname file and builds the `NicknameDirectory` |
+| `data/nicknames.csv` | The packaged nickname list, one formal name per row followed by its nicknames |
 | `dependencies.py` | The `Depends` providers and their `Annotated` aliases |
 | `security.py` | Bearer and basic authentication that map a credential to a tenant |
 | `exception_handlers.py` | Maps domain and framework errors to problem documents |
@@ -32,7 +34,7 @@ so it can be read and tested without the framework.
 | `routers/` | `health`, `ingest`, `members` and `admin`, one `APIRouter` each |
 | `schemas/` | Pydantic request and response models, one module per area |
 | `templates/` | `status.html`, rendered by Jinja2 |
-| `domain/` | The framework-free code: `models`, `normalise`, `matching`, `merge`, `ranking`, `page`, `ports`, `ingest_service`, `member_service`, `errors` |
+| `domain/` | The framework-free code: `models`, `normalise`, `matching`, `merge`, `ranking`, `page`, `nicknames`, `ports`, `ingest_service`, `member_service`, `errors` |
 | `db/` | `models` (SQLAlchemy), `engine`, `repositories`, `migrate`, and `migrations/` (Alembic environment and revisions) |
 
 ![Package dependencies](../diagrams/package-dependencies.svg)
@@ -43,7 +45,8 @@ Import-linter checks three contracts in CI:
 
 1. Layers, highest first: `main`, `routers`, `security`, `dependencies`, then
    `exception_handlers` and `middleware`, then `schemas` and `responses`, then `db` and
-   `logging_config`, then `config`, then `domain`. A module imports only from lower layers.
+   `logging_config`, then `config` and `reference_data`, then `domain`. A module imports only
+   from lower layers.
 2. `domain` imports none of `fastapi`, `starlette`, `uvicorn`, `pydantic_settings`,
    `sqlalchemy`, `psycopg`, `alembic` and `jinja2`.
 3. `db` imports none of `fastapi`, `starlette`, `uvicorn` and `jinja2`.
@@ -56,7 +59,7 @@ Import-linter checks three contracts in CI:
 
 | Member | Detail |
 | --- | --- |
-| Constructor | `unit_of_work: UnitOfWork` |
+| Constructor | `unit_of_work: UnitOfWork`, `names: NicknameDirectory` |
 | `ingest_page(tenant, page)` | Returns a `RunSummary`. Parses each row, then in one unit of work: locks the tenant, upserts each valid row, links each changed row, rebuilds each touched golden record, and records the run |
 | Errors | Storage errors propagate and roll the transaction back |
 
@@ -88,7 +91,19 @@ Import-linter checks three contracts in CI:
 | `consent_unknown_penalty` | 6 | Subtracted when consent is unknown |
 | `unusable_phone_penalty` | 15 | Subtracted for no phone or a wrong number |
 
-### 4.4 Adapters
+### 4.4 NicknameDirectory
+
+| Member | Detail |
+| --- | --- |
+| `NicknameDirectory.from_rows(rows)` | Each row is a formal name followed by at least one nickname or variant spelling. Raises `ReferenceDataError` naming the row when a row has no nickname, has a blank cell, or repeats a formal name |
+| `equivalent(first, second)` | True when the names are equal, or when both belong to one formal name. Case and surrounding space are ignored. A blank name is never equivalent |
+| `__len__` | The number of formal names |
+
+The directory is built once at start-up by `load_nicknames`, which reads the packaged file or the
+file named by `INGEST_NICKNAME_FILE`. Lines that are blank or start with `#` are skipped. An
+unreadable file, or an invalid row, stops the start and names the file and the row.
+
+### 4.5 Adapters
 
 | Class | Detail |
 | --- | --- |
@@ -178,4 +193,5 @@ compares names the same way everywhere.
 | `INGEST_DB_POOL_MIN_SIZE`, `INGEST_DB_POOL_MAX_SIZE` | 1 and 10 | 1 to 100, minimum not above maximum; they set the pool size and its overflow |
 | `INGEST_DB_CONNECT_TIMEOUT_SECONDS` | 10 | Above 0, at most 120 |
 | `INGEST_MAX_BODY_BYTES` | 2000000 | 1024 to 50000000 |
+| `INGEST_NICKNAME_FILE` | The packaged list | Path of a UTF-8 CSV file with the same layout; read once at start-up |
 | `INGEST_RANK_*` | See section 4.3 | Non-negative numbers |

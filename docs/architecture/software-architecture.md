@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | Document | Software architecture |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Approved |
 | Owner | ingest-merge contributors |
 | Last updated | 2026-12-23 |
@@ -41,9 +41,9 @@ ingest. The only stateful dependency is PostgreSQL.
 | Block | Responsibility | Depends on |
 | --- | --- | --- |
 | Web layer: `main`, `routers`, `dependencies`, `security`, `schemas`, `exception_handlers`, `middleware`, `templates` | HTTP routing, authentication, request and response models, the status page, error mapping, request ids, size limit | `domain`, `db`, `config` |
-| `domain` | Normalise, match, merge and rank. The two use-case services. The storage ports | Nothing outside the standard library |
+| `domain` | Normalise, match, merge and rank. The two use-case services. The storage ports. The nickname directory | Nothing outside the standard library |
 | `db` | SQLAlchemy models, the async engine and its pool, the repositories that implement the ports, the Alembic revisions | `domain`, `config` |
-| `config`, `logging_config` | Validated settings, JSON logging | `domain` |
+| `config`, `logging_config`, `reference_data` | Validated settings, JSON logging, the loader of the nickname data file | `domain` |
 
 The domain is the part that changes when the rules change, and it imports no web framework, ORM,
 database driver or settings library. Import-linter enforces the layer order and forbids those
@@ -88,6 +88,7 @@ database is unreachable or a setting is invalid, it stops with an error that nam
 | Request size | A middleware refuses a body above `INGEST_MAX_BODY_BYTES` before it is read |
 | Status page | A Jinja2 template with autoescaping |
 | Configuration | One settings object, validated when the app is built |
+| Reference data | The nickname file is read and validated at start-up. An invalid row stops the start and names the row |
 | Schema changes | Alembic revisions generated from the SQLAlchemy models, each reversible, applied at start-up under a lock (ADR-0011) |
 | Idempotency | Natural key and snapshot date (ADR-0006) |
 | Tenancy | A tenant column in every table, key and query |
@@ -133,7 +134,7 @@ which share tables and are separated by a column.
 | Risk | Effect | Mitigation |
 | --- | --- | --- |
 | The source has no update time per row (OI-01) | The wrong value may win a conflict | Conflicts are listed in the record and the status view |
-| The nickname list is incomplete (OI-04) | Some duplicates are missed | Near matches go to the review list |
+| The nickname data is incomplete (OI-04) | Some duplicates are missed | The list is a data file its owner can extend, and near matches go to the review list |
 | Blank consent is treated as contactable (ADR-0004) | A member without a recorded choice may be contacted | The flag is on every record; Compliance reviews the population |
 | A free instance sleeps | The first request after idle takes about a minute | Documented in the README |
 | One statement per row | Slow ingest for large pages | Pages are capped at 500 rows; batching is the planned change |

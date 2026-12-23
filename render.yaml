@@ -11,6 +11,9 @@ services:
         fromDatabase:
           name: ingest-merge-db
           property: connectionString
+      # JSON object of tenant id to token. Enter it in the dashboard; it is not stored here.
+      - key: INGEST_TENANT_TOKENS
+        sync: false
       - key: INGEST_LOG_LEVEL
         value: INFO
 

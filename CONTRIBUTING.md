@@ -26,5 +26,6 @@ of a few lines only when the reason is not obvious from the subject.
 
 ## Layering
 
-`api` may import `infra` and `core`, `infra` may import `core`, and `core` imports no framework.
-`make arch` enforces this.
+The web modules (`main`, `routers`, `security`, `dependencies` and the rest) may import `db`,
+`config` and `domain`. `db` may import `config` and `domain`. `domain` imports no framework, ORM
+or driver. `make arch` enforces this.

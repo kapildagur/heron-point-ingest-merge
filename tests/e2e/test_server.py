@@ -10,6 +10,8 @@ from typing import TYPE_CHECKING
 import httpx2 as httpx
 import pytest
 
+from tests.conftest import TENANT_TOKENS
+
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
@@ -23,13 +25,17 @@ def _free_port() -> int:
 @pytest.fixture
 def server_url(database_url: str) -> Iterator[str]:
     port = _free_port()
-    env = {**os.environ, "INGEST_DATABASE_URL": database_url}
+    env = {
+        **os.environ,
+        "INGEST_DATABASE_URL": database_url,
+        "INGEST_TENANT_TOKENS": TENANT_TOKENS,
+    }
     process = subprocess.Popen(  # noqa: S603  # fixed argument list, no shell
         [
             sys.executable,
             "-m",
             "uvicorn",
-            "ingest_merge.api.app:create_app",
+            "ingest_merge.main:create_app",
             "--factory",
             "--host",
             "127.0.0.1",

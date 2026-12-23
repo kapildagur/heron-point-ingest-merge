@@ -13,5 +13,6 @@ if [ "${#sources[@]}" -eq 0 ]; then
   exit 0
 fi
 
-docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/work" -w /work "$IMAGE" \
+# The container user has no home directory, so Java is told to use /tmp for its caches.
+docker run --rm --user "$(id -u):$(id -g)" -e JAVA_TOOL_OPTIONS=-Duser.home=/tmp -v "$PWD:/work" -w /work "$IMAGE" \
   -tsvg -nometadata "${sources[@]}"

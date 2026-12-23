@@ -41,6 +41,9 @@ class ClaimEvent <<entity>> {
   code : text
   service_date : date
 }
+class NicknameDirectory <<value object>> {
+  formal names with their nicknames
+}
 enum OptOut {
   YES
   NO
@@ -56,6 +59,7 @@ GoldenRecord "1" *-- "1..*" SourceMember : merges
 IngestRun "1" o-- "*" SourceMember : stored by
 IngestRun ..> Page : ingests
 SourceMember ..> OptOut
+NicknameDirectory ..> SourceMember : decides first-name match
 ReviewCandidate "*" --> "2" SourceMember
 ClaimEvent "*" --> "1" SourceMember : about
 @enduml
