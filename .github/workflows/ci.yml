@@ -26,7 +26,7 @@ jobs:
       - run: make arch
       - run: make security
       - run: make audit
-      - uses: DavidAnson/markdownlint-cli2-action@v19
+      - uses: DavidAnson/markdownlint-cli2-action@v25
 
   test:
     needs: static
