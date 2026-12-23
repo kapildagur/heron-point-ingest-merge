@@ -12,3 +12,7 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # The test matrix covers 3.12 and 3.13, so the image stays on a tested minor version.
+      - dependency-name: python
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
