@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | Document | Detailed design |
-| Version | 1.1 |
+| Version | 1.2 |
 | Status | Approved |
 | Owner | ingest-merge contributors |
 | Last updated | 2026-12-23 |
@@ -179,6 +179,9 @@ the database, and a test fails on any difference.
 | `row_flag` | run, member key, flag | None |
 | `rejected_row` | run and row index | None |
 | `review_candidate` | tenant and both keys | None |
+
+`row_flag` keeps the flags raised in each run. The status page counts flags from the stored
+members, so a replayed page does not count its flags twice.
 
 `source_member.last_name_key` is a computed column holding `lower(last_name)`, so matching
 compares names the same way everywhere.

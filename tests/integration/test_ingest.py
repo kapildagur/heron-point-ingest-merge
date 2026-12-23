@@ -72,7 +72,7 @@ def test_a_bad_phone_keeps_the_member_with_a_null_phone_and_a_flag(api: Api) -> 
     assert summary["flagged"] == 1
     assert api.lookup("A-1").json()["phone"] is None
     flags = api.client.get("/v1/admin/status", headers=api.headers).json()["flags"]
-    assert {"flag": "invalid_phone", "rows": 1} in flags
+    assert {"flag": "invalid_phone", "members": 1} in flags
 
 
 def test_an_unreadable_deceased_date_still_blocks_contact(api: Api) -> None:
@@ -141,3 +141,11 @@ def test_a_streamed_body_over_the_size_limit_is_refused_with_413(api: Api) -> No
         headers={**api.headers, "Content-Type": "application/json"},
     )
     assert response.status_code == 413
+
+
+def test_replaying_a_page_does_not_count_its_flags_twice(api: Api) -> None:
+    document = page([row("A-1", phone="N/A"), row("B-2", "Ben", "Stone", birth_year=1970)])
+    api.ingest(document)
+    api.ingest(document)
+    flags = api.client.get("/v1/admin/status", headers=api.headers).json()["flags"]
+    assert flags == [{"flag": "invalid_phone", "members": 1}]

@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | Document | Test plan |
-| Version | 1.2 |
+| Version | 1.3 |
 | Status | Approved |
 | Owner | ingest-merge contributors |
 | Last updated | 2026-12-23 |
@@ -69,7 +69,7 @@ measured.
 | ING-05 | `test_opt_out_codings_that_mean_yes`, `test_opt_out_codings_that_mean_no`, `test_blank_opt_out_is_unknown_without_a_flag` |
 | ING-06 | `test_phone_is_ten_digits_or_null_with_a_flag`, `test_phone_result_is_never_anything_but_ten_digits_or_none` |
 | ING-07 | `test_an_older_snapshot_never_overwrites_a_newer_one`, `test_a_newer_snapshot_updates_the_row`, `test_an_older_snapshot_is_ignored` |
-| ING-08 | `test_the_status_page_shows_runs_and_rejects_for_the_tenant` |
+| ING-08 | `test_the_status_page_shows_runs_and_rejects_for_the_tenant`, `test_replaying_a_page_does_not_count_its_flags_twice` |
 | ING-09, ING-10 | Planned for 0.3 |
 | MRG-01 | `test_nickname_variants_with_the_same_last_name_year_and_phone_merge`, `test_nickname_variants_with_the_same_last_name_year_and_phone_become_one_record`, `test_nickname_variants_are_assigned_to_one_golden_record`, `test_names_of_one_formal_name_are_equivalent`, `test_a_shared_nickname_does_not_make_two_formal_names_equivalent`, `test_matching_ignores_case_and_surrounding_space`, `test_a_blank_name_is_never_equivalent` |
 | MRG-02 | `test_same_last_name_year_and_phone_with_unrelated_first_names_is_a_candidate_only`, `test_a_near_match_is_listed_for_review_and_not_merged`, `test_a_near_match_is_recorded_for_review_and_not_merged` |

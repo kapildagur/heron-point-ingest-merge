@@ -406,12 +406,17 @@ class SqlAlchemyMemberReader:
             .order_by(ingest_run.c.id.desc())
             .limit(_RECENT_RUNS)
         )
-        flag_total = func.count().label("rows")
+        # Counted from the stored members, so a replayed page does not count its flags twice.
+        flag_names = (
+            select(func.unnest(source_member.c.flags).label("flag"))
+            .where(source_member.c.tenant == tenant)
+            .subquery()
+        )
+        flag_total = func.count().label("members")
         flags_query = (
-            select(row_flag.c.flag, flag_total)
-            .where(row_flag.c.tenant == tenant)
-            .group_by(row_flag.c.flag)
-            .order_by(flag_total.desc(), row_flag.c.flag)
+            select(flag_names.c.flag, flag_total)
+            .group_by(flag_names.c.flag)
+            .order_by(flag_total.desc(), flag_names.c.flag)
         )
         rejects_query = (
             select(rejected_row.c.run_id, rejected_row.c.row_index, rejected_row.c.reason)
