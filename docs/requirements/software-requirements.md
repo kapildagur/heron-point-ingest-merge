@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | Document | Software requirements specification |
-| Version | 1.2 |
+| Version | 1.3 |
 | Status | Approved |
 | Owner | ingest-merge contributors |
 | Last updated | 2026-12-23 |
@@ -115,10 +115,11 @@ Priority is M (must), S (should) or C (could).
 | ID | Requirement | Pri | Release |
 | --- | --- | --- | --- |
 | OPS-01 | `GET /health/live` and `GET /health/ready` shall report process and database state. | M | 0.1 |
-| OPS-02 | `GET /admin/status` shall show ingest runs, record counts, and flagged and rejected rows. | M | 0.2 |
+| OPS-02 | `GET /admin/status` shall show ingest runs, record counts, flag totals by kind, and rejected rows. | M | 0.2 |
 | OPS-03 | Rejected rows shall be kept in a dead-letter table with the reason. | S | 0.2 |
 | OPS-04 | `GET /metrics` shall expose counters in the Prometheus text format. | C | 0.3 |
 | OPS-05 | Every response shall carry an `X-Request-ID`, and every log line of the request shall carry the same id. | S | 0.2 |
+| OPS-06 | The status view shall list the members that carry each flag. | S | 0.3 |
 
 ## 5. Non-functional requirements
 

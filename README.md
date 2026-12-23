@@ -94,7 +94,8 @@ fails, wait about a minute and retry. A request to `/health/live` warms it up.
 
 ## Cut list
 
-Planned for 0.3: claims ingest, the scheduled pull with rate limiting and retries, `/metrics`,
+Planned for 0.3: claims ingest, a list of flagged members on the status page (today it shows
+flag totals by kind and every rejected row), the scheduled pull with rate limiting and retries, `/metrics`,
 splitting a merge, and acting on review candidates. A benchmark for the lookup latency budget
 is the next test to add. Ingest writes one statement per row and is capped at 500 rows per page.
 
