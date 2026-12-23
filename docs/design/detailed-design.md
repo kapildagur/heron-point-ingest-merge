@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | Document | Detailed design |
-| Version | 1.2 |
+| Version | 1.3 |
 | Status | Approved |
 | Owner | ingest-merge contributors |
 | Last updated | 2026-12-23 |
@@ -32,7 +32,8 @@ so it can be read and tested without the framework.
 | `middleware.py` | `AccessLogMiddleware` and `BodySizeLimitMiddleware` |
 | `logging_config.py` | `configure_logging`: JSON logs through `dictConfig` |
 | `routers/` | `health`, `ingest`, `members` and `admin`, one `APIRouter` each |
-| `schemas/` | Pydantic request and response models, one module per area |
+| `schemas/` | Pydantic request and response models, one module per area, and `examples.py` with the example bodies |
+| `openapi.py` | `install_openapi_tidy`: keeps only the problem media type on error responses |
 | `templates/` | `status.html`, rendered by Jinja2 |
 | `domain/` | The framework-free code: `models`, `normalise`, `matching`, `merge`, `ranking`, `page`, `nicknames`, `ports`, `ingest_service`, `member_service`, `errors` |
 | `db/` | `models` (SQLAlchemy), `engine`, `repositories`, `migrate`, and `migrations/` (Alembic environment and revisions) |
@@ -125,6 +126,24 @@ The ORM identity map and lazy loading are not used.
 | `GET /v1/admin/status` | Bearer | None | `200` status report | `401` |
 | `GET /admin/status` | Basic | None | `200` HTML page | `401` |
 | `GET /health/live`, `GET /health/ready` | None | None | `200` or `503` | None |
+
+### 5.1 Contract
+
+Every operation documents its request, its success response and each error it can return. Each
+body has a typed model, each field has a description, and each model has an example.
+
+The export row, `MemberRowIn`, documents the type each field should have but accepts any value.
+A bad value in one row must not refuse the page: the row is kept, the value is cleared and the
+row is flagged. A row without a usable key is rejected and recorded. Only a page that is not
+an object, has no snapshot date or has more than 500 rows is refused with `422`.
+
+The examples are rows of the shared synthetic sample. The ingest operation offers named
+examples for a clean member, two records for one person, a deceased member, bad data, and a
+page without a snapshot date. The lookup operation offers a merged person, a single record, an
+unknown key and a malformed key. A reviewer can run each in Swagger and meet each of the
+responses.
+
+### 5.2 Errors
 
 Every error is `application/problem+json`. A domain error maps to a status in one module:
 

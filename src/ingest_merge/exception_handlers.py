@@ -18,6 +18,7 @@ from ingest_merge.domain.errors import (
 )
 from ingest_merge.logging_config import LOGGER_NAME
 from ingest_merge.responses import PROBLEM_MEDIA_TYPE, problem
+from ingest_merge.schemas.examples import PROBLEM_EXAMPLES
 from ingest_merge.schemas.problem import Problem
 
 __all__ = ["error_responses", "install_exception_handlers"]
@@ -25,16 +26,29 @@ __all__ = ["error_responses", "install_exception_handlers"]
 _logger = logging.getLogger(LOGGER_NAME)
 
 
-def error_responses(*statuses: int) -> dict[int | str, dict[str, Any]]:
-    """Describe the problem responses of a route in the OpenAPI document."""
-    return {
-        status: {
+def error_responses(
+    *statuses: int, challenge: str | None = None
+) -> dict[int | str, dict[str, Any]]:
+    """Describe the problem responses of a route in the OpenAPI document, each with an example.
+
+    `challenge` names the authentication scheme that a `401` answers with in `WWW-Authenticate`.
+    """
+    described: dict[int | str, dict[str, Any]] = {}
+    for status in statuses:
+        entry: dict[str, Any] = {
             "model": Problem,
             "description": http.HTTPStatus(status).phrase,
-            "content": {PROBLEM_MEDIA_TYPE: {}},
+            "content": {PROBLEM_MEDIA_TYPE: {"example": PROBLEM_EXAMPLES[status]}},
         }
-        for status in statuses
-    }
+        if status == http.HTTPStatus.UNAUTHORIZED and challenge:
+            entry["headers"] = {
+                "WWW-Authenticate": {
+                    "description": f"The scheme to authenticate with: `{challenge}`.",
+                    "schema": {"type": "string", "examples": [challenge]},
+                }
+            }
+        described[status] = entry
+    return described
 
 
 def install_exception_handlers(app: FastAPI) -> None:

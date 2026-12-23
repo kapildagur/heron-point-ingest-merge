@@ -51,8 +51,11 @@ curl -s -X POST localhost:8000/v1/members/lookup \
 curl -s "localhost:8000/v1/care-managers/Huang%20J./worklist" -H "Authorization: Bearer $TOKEN"
 ```
 
-Open `http://localhost:8000/docs` for the interactive API, and `http://localhost:8000/admin/status`
-for the status page (user `heron-point`, the same token as password).
+Open `http://localhost:8000/docs` for the interactive API. Press *Authorize* and enter the token,
+then open an operation and pick one of its named examples, which are rows of the shared sample.
+The examples include error cases, such as an unknown key, and every response is listed with an
+example. The status page is at `http://localhost:8000/admin/status` (user `heron-point`, the
+same token as the password).
 
 To run everything in containers, use `docker compose up --build`. To work in a development
 container, open the folder in VS Code and choose "Reopen in Container".

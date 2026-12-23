@@ -24,7 +24,8 @@ templates = Jinja2Templates(directory=Path(__file__).resolve().parent.parent / "
     "/v1/admin/status",
     summary="Ingest status of the tenant",
     operation_id="get_status",
-    responses=error_responses(401),
+    response_description="Counts, recent runs, flags, rejects and review candidates.",
+    responses=error_responses(401, 503, 500, challenge="Bearer"),
 )
 async def status_json(tenant: TenantDep, service: MemberServiceDep) -> StatusOut:
     """Return counts, recent ingest runs, flagged rows and rejects for the tenant."""
@@ -36,7 +37,13 @@ async def status_json(tenant: TenantDep, service: MemberServiceDep) -> StatusOut
     response_class=HTMLResponse,
     summary="Ingest status page",
     operation_id="get_status_page",
-    responses=error_responses(401),
+    responses={
+        200: {
+            "description": "The status page.",
+            "content": {"text/html": {"example": "<!doctype html><html lang='en'>...</html>"}},
+        },
+        **error_responses(401, 503, 500, challenge="Basic"),
+    },
 )
 async def status_page(
     request: Request, tenant: AdminTenantDep, service: MemberServiceDep

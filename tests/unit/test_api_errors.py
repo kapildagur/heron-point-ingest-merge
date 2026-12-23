@@ -7,12 +7,14 @@ import pytest
 from fastapi.testclient import TestClient
 
 from ingest_merge.config import load_settings
-from ingest_merge.dependencies import get_member_service
-from ingest_merge.domain.errors import MemberNotFoundError
+from ingest_merge.dependencies import get_ingest_service, get_member_service
+from ingest_merge.domain.errors import DatabaseUnavailableError, MemberNotFoundError
 from ingest_merge.main import create_app
+from ingest_merge.schemas.examples import PROBLEM_EXAMPLES
 
 if TYPE_CHECKING:
     from fastapi import FastAPI
+    from httpx2 import Response
 
 AUTH = {"Authorization": "Bearer unit-test-token-0123456789"}
 
@@ -105,3 +107,39 @@ def test_an_unknown_route_is_a_problem_document(client: TestClient) -> None:
     response = client.get("/nowhere")
     assert response.status_code == 404
     assert response.headers["content-type"] == "application/problem+json"
+
+
+def _lookup(client: TestClient, key: str = "SYN-M-000000") -> Response:
+    return client.post("/v1/members/lookup", json={"member_key": key}, headers=AUTH)
+
+
+def _real_error(client: TestClient, app: FastAPI, status: int) -> Response:
+    """Trigger the error for real and return the response the service sends."""
+    app.dependency_overrides[get_ingest_service] = object
+    if status == 401:
+        return client.post("/v1/members/lookup", json={"member_key": "A-1"})
+    if status == 404:
+        _override(app, MemberNotFoundError("No member with that key"))
+        return _lookup(client)
+    if status == 413:
+        return client.post(
+            "/v1/ingest/pages",
+            content=b" " * 2_000_001,
+            headers={**AUTH, "Content-Type": "application/json"},
+        )
+    if status == 422:
+        return client.post("/v1/ingest/pages", json={"page": 1, "data": []}, headers=AUTH)
+    if status == 500:
+        _override(app, RuntimeError("secret"))
+        return _lookup(client)
+    _override(app, DatabaseUnavailableError("Database check failed"))
+    return _lookup(client)
+
+
+@pytest.mark.parametrize("status", sorted(PROBLEM_EXAMPLES))
+def test_every_documented_error_example_matches_the_real_response(
+    app: FastAPI, client: TestClient, status: int
+) -> None:
+    response = _real_error(client, app, status)
+    assert response.status_code == status
+    assert response.json() == PROBLEM_EXAMPLES[status]

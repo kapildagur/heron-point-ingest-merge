@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | Document | Test plan |
-| Version | 1.3 |
+| Version | 1.4 |
 | Status | Approved |
 | Owner | ingest-merge contributors |
 | Last updated | 2026-12-23 |
@@ -91,6 +91,7 @@ measured.
 | API-07 | `test_a_request_without_a_credential_is_refused`, `test_a_wrong_token_is_refused` |
 | API-09 | `test_a_body_over_the_size_limit_is_refused_with_413`, `test_a_streamed_body_over_the_size_limit_is_refused_with_413` |
 | API-08 | `test_a_missing_member_is_a_problem_document`, `test_a_validation_error_does_not_echo_the_input`, `test_an_unexpected_error_is_a_500_problem_without_detail` |
+| API-10 | `test_the_openapi_document_has_no_free_form_objects`, `test_every_field_of_every_body_model_has_a_description`, `test_every_operation_has_a_documented_success_body`, `test_every_protected_operation_documents_401_500_and_503`, `test_every_operation_with_input_documents_422`, `test_every_error_response_is_a_problem_document_with_an_example`, `test_every_request_body_has_named_examples_for_success_and_failure`, `test_the_example_in_every_model_schema_validates_against_the_model`, `test_every_member_row_field_documents_its_type_and_an_example`, `test_the_ingest_examples_that_should_pass_are_valid_pages`, `test_the_lookup_examples_that_should_pass_are_valid_requests`, `test_every_problem_example_validates_against_the_problem_model`, `test_every_documented_error_example_matches_the_real_response`, `test_every_named_example_does_what_it_says` |
 | OPS-01 | `test_liveness_needs_no_database`, `test_ready_reports_ok_with_a_live_database`, `test_ready_returns_503_when_the_database_stops_answering` |
 | OPS-02, OPS-03 | `test_the_status_page_asks_for_basic_credentials`, `test_the_status_page_shows_runs_and_rejects_for_the_tenant`, `test_the_status_page_escapes_every_value`, `test_the_status_page_is_html_with_a_language_and_a_viewport` |
 | OPS-04 | Planned for 0.3 |

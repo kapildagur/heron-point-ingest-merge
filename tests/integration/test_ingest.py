@@ -104,14 +104,16 @@ def test_logs_carry_no_member_data(api: Api) -> None:
 def test_a_page_without_a_snapshot_date_is_refused(api: Api) -> None:
     response = api.client.post("/v1/ingest/pages", json={"data": []}, headers=api.headers)
     assert response.status_code == 422
-    assert "snapshot_date" in response.json()["detail"]
+    assert response.json()["errors"][0]["loc"] == ["body", "snapshot_date"]
 
 
 def test_a_page_with_too_many_rows_is_refused(api: Api) -> None:
     rows = [row(f"K-{i}") for i in range(501)]
     response = api.client.post("/v1/ingest/pages", json=page(rows), headers=api.headers)
     assert response.status_code == 422
-    assert "limit" in response.json()["detail"]
+    error = response.json()["errors"][0]
+    assert error["loc"] == ["body", "data"]
+    assert "500" in error["msg"]
 
 
 def test_an_empty_page_is_a_valid_run(api: Api) -> None:

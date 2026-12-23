@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | Document | Software requirements specification |
-| Version | 1.1 |
+| Version | 1.2 |
 | Status | Approved |
 | Owner | ingest-merge contributors |
 | Last updated | 2026-12-23 |
@@ -108,6 +108,7 @@ Priority is M (must), S (should) or C (could).
 | API-07 | A request without a valid credential shall be refused with `401`. | M | 0.2 |
 | API-08 | Every error response shall be an RFC 9457 problem document that holds no member data. | M | 0.2 |
 | API-09 | A request body larger than the configured limit shall be refused with `413` before it is read in full. | M | 0.2 |
+| API-10 | Every operation shall document its request, its success response and every error response it can return, each with a typed schema, a description of each field and an example taken from the shared sample. The named examples shall do what they say. | S | 0.2 |
 
 ### 4.5 Operations (OPS)
 

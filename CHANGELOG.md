@@ -35,5 +35,8 @@ All notable changes are recorded here. The format follows
   is read in full.
 - Dependencies are locked in `uv.lock` and installed with `--locked`. Every lower bound is tested
   by `make test-lowest`, and the container image and GitHub Actions are pinned.
+- The API documents every request, success response and error response with a typed schema,
+  field descriptions and examples from the shared sample. The named examples include the error
+  cases, so each can be run from Swagger.
 - Design documents: research, use cases, domain model, architecture, decisions, detailed design
   and a test plan.

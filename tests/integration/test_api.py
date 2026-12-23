@@ -4,6 +4,12 @@ from typing import TYPE_CHECKING
 
 import pytest
 
+from ingest_merge.schemas.examples import (
+    INGEST_EXPECTED_STATUS,
+    INGEST_PAGE_EXAMPLES,
+    LOOKUP_EXAMPLES,
+    LOOKUP_EXPECTED_STATUS,
+)
 from tests.data import page, row
 
 if TYPE_CHECKING:
@@ -179,3 +185,20 @@ def test_the_status_page_refuses_another_tenants_token(api: Api) -> None:
     other_token = api.other_headers["Authorization"].removeprefix("Bearer ")
     response = api.client.get("/admin/status", auth=(api.tenant, other_token))
     assert response.status_code == 401
+
+
+def test_every_named_example_does_what_it_says(api: Api) -> None:
+    for name, example in INGEST_PAGE_EXAMPLES.items():
+        response = api.client.post("/v1/ingest/pages", json=example["value"], headers=api.headers)
+        assert response.status_code == INGEST_EXPECTED_STATUS[name], name
+    merged = api.lookup("SYN-M-812682").json()
+    assert merged["member_keys"] == ["SYN-M-313148", "SYN-M-812682"]
+    assert merged["do_not_contact"] is True
+    assert api.lookup("SYN-M-311024").json()["do_not_contact"] is True
+    assert [e["member_keys"] for e in api.worklist("Huang J.")] == [
+        ["SYN-M-696552"],
+        ["SYN-M-382063"],
+    ]
+    for name, example in LOOKUP_EXAMPLES.items():
+        response = api.client.post("/v1/members/lookup", json=example["value"], headers=api.headers)
+        assert response.status_code == LOOKUP_EXPECTED_STATUS[name], name
