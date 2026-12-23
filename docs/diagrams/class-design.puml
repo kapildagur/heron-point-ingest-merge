@@ -1,0 +1,36 @@
+@startuml
+!include style.puml
+title Design classes of the domain and its adapters
+interface IngestStore
+interface MemberReader
+class IngestService {
+  - unit_of_work : UnitOfWork
+  + ingest_page(tenant, page) : RunSummary
+}
+class MemberService {
+  - reader : MemberReader
+  - weights : RankingWeights
+  - clock : Callable
+  + lookup(tenant, key) : GoldenView
+  + search(tenant, cm, limit, offset) : list
+  + worklist(tenant, cm, limit) : list
+  + status(tenant) : StatusReport
+}
+class RankingWeights <<frozen>>
+class SqlAlchemyUnitOfWork {
+  - sessions : async_sessionmaker
+  + __call__() : async context manager
+}
+class SqlAlchemyIngestStore {
+  - session : AsyncSession
+}
+class SqlAlchemyMemberReader {
+  - sessions : async_sessionmaker
+}
+IngestService --> IngestStore : uses
+MemberService --> MemberReader : uses
+MemberService --> RankingWeights
+SqlAlchemyIngestStore ..|> IngestStore
+SqlAlchemyMemberReader ..|> MemberReader
+SqlAlchemyUnitOfWork --> SqlAlchemyIngestStore : opens
+@enduml

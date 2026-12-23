@@ -1,0 +1,27 @@
+@startuml
+!include style.puml
+title Use cases of ingest-merge
+left to right direction
+actor "Outreach agent" as Agent
+actor "Care manager" as CM
+actor "Data steward" as Steward
+actor "Source system" as Source <<system>>
+rectangle "ingest-merge" {
+  usecase "UC-01 Ingest an export page" as UC1
+  usecase "UC-02 Look up a member" as UC2
+  usecase "UC-03 Search a care manager's members" as UC3
+  usecase "UC-04 Get a worklist" as UC4
+  usecase "UC-05 Review ingest status" as UC5
+  usecase "UC-06 Review near matches" as UC6
+  usecase "UC-07 Split a merge" as UC7
+}
+Source --> UC1
+Agent --> UC2
+Agent --> UC4
+CM --> UC3
+CM --> UC4
+Steward --> UC5
+Steward --> UC6
+Steward --> UC7
+UC6 ..> UC7 : <<extend>>
+@enduml

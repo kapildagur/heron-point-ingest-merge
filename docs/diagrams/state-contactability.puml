@@ -1,0 +1,12 @@
+@startuml
+!include style.puml
+title Contactability of a golden record
+[*] --> Contactable : created with a recorded no
+[*] --> ConsentUnknown : created with a blank opt-out
+Contactable --> DoNotContact : a member opts out or is deceased
+ConsentUnknown --> DoNotContact : a member opts out or is deceased
+ConsentUnknown --> Contactable : a member records a no
+DoNotContact --> Contactable : operator clears the flag (planned 0.3)
+DoNotContact : excluded from every worklist
+ConsentUnknown : on the worklist, ranked lower
+@enduml

@@ -13,7 +13,7 @@ no duplicate and change no golden record.
 ## Options considered
 
 1. Track processed pages by content hash only.
-2. Upsert each row on tenant, source and `member_key`, guarded by the snapshot date, and record
+2. Upsert each row on tenant and `member_key`, guarded by the snapshot date, and record
    the page hash on the run.
 
 ## Decision

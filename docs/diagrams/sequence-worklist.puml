@@ -1,0 +1,17 @@
+@startuml
+!include style.puml
+title Get a care manager's worklist
+actor Agent
+participant Router
+participant MemberService as Svc
+participant MemberReader as Reader
+database PostgreSQL as Db
+Agent -> Router : GET /v1/care-managers/{name}/worklist
+Router -> Svc : worklist(tenant, name, limit)
+Svc -> Reader : contactable(tenant, name)
+Reader -> Db : select where not do_not_contact
+Reader --> Svc : golden views
+Svc -> Svc : score and sort
+Svc --> Router : ranked members
+Router --> Agent : 200 entries with notes
+@enduml

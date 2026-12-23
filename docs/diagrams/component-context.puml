@@ -1,0 +1,15 @@
+@startuml
+!include style.puml
+title System context of ingest-merge
+actor "Outreach agent" as Agent
+actor "Care manager" as CM
+actor "Data steward" as Steward
+rectangle "Source system\n(export pages)" as Source
+rectangle "ingest-merge" as System
+database "PostgreSQL" as Db
+Source --> System : member export pages
+Agent --> System : lookups, worklists
+CM --> System : search, worklists
+Steward --> System : status view
+System --> Db : golden records, history
+@enduml

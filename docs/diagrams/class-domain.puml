@@ -1,0 +1,61 @@
+@startuml
+!include style.puml
+title Domain model of ingest-merge
+class Tenant <<value object>> {
+  id : text
+}
+class SourceMember <<entity>> {
+  member_key : text
+  first_name, last_name : text
+  birth_year : int
+  phone : ten digits or none
+  care_manager : text
+  risk_level : Low | Moderate | High | Very High
+  open_gaps : set of measure codes
+  last_contact_at : timestamp
+  last_contact_outcome : text
+  opt_out : OptOut
+  deceased : bool
+  snapshot_date : date
+  flags : set of text
+}
+class GoldenRecord <<aggregate root>> {
+  id : int
+  merged fields
+  open_gaps : union of members
+  do_not_contact : bool
+  consent_unknown : bool
+  conflicts : set of field names
+}
+class IngestRun <<entity>> {
+  id : int
+  content_hash : text
+  replay : bool
+  counts
+}
+class ReviewCandidate <<entity>> {
+  member_key_a, member_key_b : text
+  reason : text
+}
+class ClaimEvent <<entity>> {
+  code : text
+  service_date : date
+}
+enum OptOut {
+  YES
+  NO
+  UNKNOWN
+}
+class Page <<value object>> {
+  snapshot_date : date
+  rows : list
+  content_hash : text
+}
+Tenant "1" o-- "*" GoldenRecord
+GoldenRecord "1" *-- "1..*" SourceMember : merges
+IngestRun "1" o-- "*" SourceMember : stored by
+IngestRun ..> Page : ingests
+SourceMember ..> OptOut
+ReviewCandidate "*" --> "2" SourceMember
+ClaimEvent "*" --> "1" SourceMember : about
+@enduml

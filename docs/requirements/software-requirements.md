@@ -3,8 +3,8 @@
 | Field | Value |
 | --- | --- |
 | Document | Software requirements specification |
-| Version | 0.1 |
-| Status | Draft |
+| Version | 1.0 |
+| Status | Approved |
 | Owner | ingest-merge contributors |
 | Last updated | 2026-12-23 |
 
@@ -12,9 +12,9 @@
 
 This document says what ingest-merge shall do. The service ingests member export pages from the
 source API of one or more tenants, merges duplicate members into one golden record per person,
-and serves those records to care-management agents. It builds on the stakeholder conversation
-with the Data Integration Lead of Heron Point Accountable Care Network and on the synthetic
-export files supplied with the assignment.
+and serves those records to care-management agents. It builds on the research, which records the
+stakeholder conversation with the Data Integration Lead of Heron Point Accountable Care Network
+and the profile of the synthetic export files.
 
 Releases: 0.2 is the first beta, and 0.3 follows it. A requirement names the first release that
 meets it.
@@ -49,6 +49,7 @@ data-platform staff, who watch ingest through the admin view.
 | A-02 | A source never hard-deletes a member. | Data Integration Lead |
 | A-03 | The tenant is known from the credential on each request. | Data Integration Lead |
 | A-04 | Production size is about 5 million source records per tenant over 60 feeds. | Stated |
+| A-05 | A source `member_key` is unique within a tenant. | Data Integration Lead |
 
 ## 4. Functional requirements
 
@@ -65,8 +66,8 @@ Priority is M (must), S (should) or C (could).
 | ING-05 | `outreach_opt_out` shall become yes for Y, yes, TRUE and 1, no for N, no and 0, else unknown. | M | 0.2 |
 | ING-06 | A phone number that is not a ten digit number or is all zeros shall be set to null and flagged. | M | 0.2 |
 | ING-07 | A page with an older snapshot date shall never overwrite a value from a newer one. | M | 0.2 |
-| ING-08 | Each ingest shall record a run with its page, time and counts of received, accepted, flagged and rejected rows. | M | 0.2 |
-| ING-09 | Claims shall be stored as events and shall never change a member's open gaps. | S | 0.2 |
+| ING-08 | Each ingest shall record a run with its page, time and counts of received, inserted, updated, unchanged, flagged and rejected rows. | M | 0.2 |
+| ING-09 | Claims shall be stored as events and shall never change a member's open gaps. | S | 0.3 |
 | ING-10 | The service shall pull pages from the source API within 5 requests per second and honour `Retry-After`. | S | 0.3 |
 
 ### 4.2 Merge (MRG)
@@ -102,6 +103,8 @@ Priority is M (must), S (should) or C (could).
 | API-05 | Every query shall be limited to the tenant of the caller's credential. | M | 0.2 |
 | API-06 | A worklist entry shall say when the phone is null or the last outcome was `wrong_number`. | S | 0.2 |
 | API-07 | A request without a valid credential shall be refused with `401`. | M | 0.2 |
+| API-08 | Every error response shall be an RFC 9457 problem document that holds no member data. | M | 0.2 |
+| API-09 | A request body larger than the configured limit shall be refused with `413` before it is read in full. | M | 0.2 |
 
 ### 4.5 Operations (OPS)
 
@@ -111,6 +114,7 @@ Priority is M (must), S (should) or C (could).
 | OPS-02 | `GET /admin/status` shall show ingest runs, record counts, and flagged and rejected rows. | M | 0.2 |
 | OPS-03 | Rejected rows shall be kept in a dead-letter table with the reason. | S | 0.2 |
 | OPS-04 | `GET /metrics` shall expose counters in the Prometheus text format. | C | 0.3 |
+| OPS-05 | Every response shall carry an `X-Request-ID`, and every log line of the request shall carry the same id. | S | 0.2 |
 
 ## 5. Non-functional requirements
 
@@ -122,6 +126,7 @@ Priority is M (must), S (should) or C (could).
 | NFR-04 | Settings shall be validated at start-up, and the service shall refuse to start on a bad value. | Unit tests |
 | NFR-05 | Line and branch coverage shall be at least 95 percent. | CI gate |
 | NFR-06 | The design shall scale to 5 million source records per tenant by queueing page ingest. | Architecture note |
+| NFR-07 | Every database revision shall have a downgrade, and the tests shall apply each revision up and down. | Migration tests |
 
 ## 6. Out of scope
 
@@ -135,7 +140,9 @@ An end-user worklist interface, outbound contact, and any real PHI.
 | OI-02 | When two merged members have different care managers, which wins? The rule is the more recent contact. | Data Integration Lead |
 | OI-03 | Who may clear a do-not-contact flag, and how? | Compliance |
 | OI-04 | Who owns the nickname list used by MRG-01? | Data Integration Lead |
-| OI-05 | How does the tenant reach the service: one credential per tenant, or a tenant claim? | Data Integration Lead |
+| OI-05 | Does production use one token per tenant as in ADR-0008, or signed tokens from an identity provider? | Data Integration Lead |
+| OI-06 | Does the source API accept a changed-since filter? The incremental pull in the architecture depends on it. | Data Integration Lead |
+| OI-07 | Each source assigns its own keys, and the export names no source. With several feeds a source name must join the key, or two feeds may collide. Planned for 0.3. | Data Integration Lead |
 
 ## 8. Resolved issues
 
@@ -143,4 +150,4 @@ An end-user worklist interface, outbound contact, and any real PHI.
 | --- | --- | --- |
 | RI-01 | How is a blank opt-out treated? | Contactable and flagged (ADR-0004). |
 | RI-02 | How does a merge resolve fields without a per-record time? | Union of gaps, flagged conflicts (ADR-0005). |
-| RI-03 | Where does the first beta run? | Render, with its managed PostgreSQL. |
+| RI-03 | Where does the first beta run? | Render, with its managed PostgreSQL (ADR-0010). |

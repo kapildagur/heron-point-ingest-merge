@@ -19,7 +19,7 @@ tenant. The agents want near real-time data without an always-on streaming clust
 
 ## Decision
 
-Use PostgreSQL. Idempotency comes from a unique key on tenant, source and `member_key`, and
+Use PostgreSQL. Idempotency comes from a unique key on tenant and `member_key`, and
 from a content hash per page. Page ingest is queued in a later release to absorb bursts.
 
 ## Consequences

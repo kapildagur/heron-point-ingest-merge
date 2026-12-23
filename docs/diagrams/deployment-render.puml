@@ -1,0 +1,17 @@
+@startuml
+!include style.puml
+title Deployment on Render
+node "GitHub" {
+  artifact "Repository" as Repo
+}
+node "Render workspace" {
+  node "Web service ingest-merge" as Web {
+    artifact "Container image" as Img
+  }
+  database "Postgres ingest-merge-db" as Db
+}
+actor "Source system / Reviewer" as Client
+Repo --> Web : build from Dockerfile
+Client --> Web : HTTPS, bearer token
+Web --> Db : internal URL
+@enduml

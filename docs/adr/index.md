@@ -8,3 +8,8 @@
 | [0004](0004-a-blank-opt-out-is-contactable-and-flagged.md) | A blank opt-out is contactable and flagged | Accepted |
 | [0005](0005-union-gaps-and-flag-field-conflicts.md) | Union gaps and flag field conflicts | Accepted |
 | [0006](0006-ingest-a-page-once-by-its-keys.md) | Ingest a page once by its keys | Accepted |
+| [0007](0007-domain-services-depend-on-ports.md) | Domain services depend on ports | Accepted |
+| [0008](0008-the-tenant-comes-from-the-credential.md) | The tenant comes from the credential | Accepted |
+| [0009](0009-report-errors-as-problem-details.md) | Report errors as problem details | Accepted |
+| [0010](0010-run-the-first-beta-on-the-render-free-tier.md) | Run the first beta on the Render free tier | Accepted |
+| [0011](0011-use-sqlalchemy-async-models-with-alembic-autogenerate.md) | Use SQLAlchemy async models with Alembic autogenerate | Accepted |

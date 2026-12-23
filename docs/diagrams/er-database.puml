@@ -1,0 +1,56 @@
+@startuml
+!include style.puml
+title Database model
+hide circle
+entity golden_record {
+  * id : bigint <<PK>>
+  --
+  * tenant : text
+  first_name, last_name : text
+  care_manager, risk_level : text
+  open_gaps : text[]
+  opt_out : text
+  do_not_contact : boolean
+  consent_unknown : boolean
+  conflicts : text[]
+}
+entity source_member {
+  * tenant : text <<PK>>
+  * member_key : text <<PK>>
+  --
+  golden_id : bigint <<FK>>
+  last_name_key : text (computed)
+  snapshot_date : date
+  opt_out : text
+  deceased : boolean
+  flags : text[]
+}
+entity ingest_run {
+  * id : bigint <<PK>>
+  --
+  * tenant : text
+  content_hash : text
+  replay : boolean
+  counts : integer
+}
+entity row_flag {
+  * run_id : bigint <<FK>>
+  member_key : text
+  flag : text
+}
+entity rejected_row {
+  * run_id : bigint <<FK>>
+  row_index : integer
+  reason : text
+}
+entity review_candidate {
+  * tenant : text <<PK>>
+  * member_key_a : text <<PK>>
+  * member_key_b : text <<PK>>
+  --
+  reason : text
+}
+golden_record ||--o{ source_member
+ingest_run ||--o{ row_flag
+ingest_run ||--o{ rejected_row
+@enduml

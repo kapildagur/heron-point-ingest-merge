@@ -1,0 +1,28 @@
+@startuml
+!include style.puml
+title Ingest an export page
+actor Source
+participant Router
+participant Auth
+participant IngestService as Svc
+participant "IngestStore" as Store
+database PostgreSQL as Db
+Source -> Router : POST /v1/ingest/pages
+Router -> Auth : tenant from token
+Auth --> Router : tenant
+Router -> Svc : ingest_page(tenant, page)
+Svc -> Store : lock_tenant, has_page
+Store -> Db : advisory lock, select
+loop each valid row
+  Svc -> Store : upsert_member
+  Store -> Db : insert on conflict, guarded by snapshot date
+  alt inserted or updated
+    Svc -> Store : neighbours, assign_golden
+    Svc -> Store : members_of, save_golden
+  end
+end
+Svc -> Store : record_run (flags, rejects)
+Store -> Db : commit
+Svc --> Router : RunSummary
+Router --> Source : 200 counts
+@enduml

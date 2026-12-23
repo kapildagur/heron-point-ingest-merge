@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | Document | Development guide |
-| Version | 0.1 |
+| Version | 1.0 |
 | Status | Approved |
 | Owner | ingest-merge contributors |
 | Last updated | 2026-12-23 |
@@ -26,6 +26,8 @@ to 3.12 in `.python-version`.
 | `make fmt` | Formats and applies safe lint fixes |
 | `make check` | Lint, strict types, layering, security scan |
 | `make audit` | Known vulnerabilities in locked dependencies |
+| `make migrate` | Applies pending Alembic revisions to the database in `INGEST_DATABASE_URL` |
+| `make migration m="..."` | Generates a revision from the models |
 | `make test` | Unit tests |
 | `make test-int` | Integration tests against the compose database |
 | `make test-e2e` | Starts the server and calls it over HTTP |
@@ -39,9 +41,10 @@ to 3.12 in `.python-version`.
 
 | Path | Holds |
 | --- | --- |
-| `src/ingest_merge/core` | Domain logic, no framework imports |
-| `src/ingest_merge/infra` | Database pool and logging |
-| `src/ingest_merge/api` | HTTP layer |
+| `src/ingest_merge/domain` | Domain logic, no framework imports |
+| `src/ingest_merge/db` | SQLAlchemy models, engine, repositories, Alembic revisions |
+| `src/ingest_merge/routers`, `schemas`, `templates` | The HTTP layer, as in the FastAPI guide to bigger applications |
+| `src/ingest_merge/main.py`, `dependencies.py`, `security.py`, `config.py` | App factory, providers, authentication, settings |
 | `tests/unit`, `tests/integration`, `tests/e2e` | Tests by level; the directory sets the marker |
 | `docs/` | Engineering and user documents |
 | `docs/diagrams/` | PlantUML sources with their rendered SVG |
@@ -56,13 +59,20 @@ to 3.12 in `.python-version`.
 | `docs` | Strict site build and diagram comparison |
 | CodeQL, dependency review | Code scanning and pull request dependency checks |
 
-## 6. Releases
+## 6. Database revisions
+
+Change the models in `src/ingest_merge/db/models.py`, then run
+`make migration m="Describe the change"` to have Alembic propose a revision. Review it and keep
+its `downgrade`. The service applies pending revisions at start-up. The migration tests run every
+revision up and down and compare the models with the migrated schema.
+
+## 7. Releases
 
 A "Prepare X.Y.Z" change sets the version in `pyproject.toml` and `ingest_merge/__init__.py` and
 dates the changelog section. Versions follow semantic versioning; a release that breaks
 compatibility goes out as a release candidate first.
 
-## 7. Commit rules
+## 8. Commit rules
 
 Short imperative subject, ASCII only, one change per pull request. The quality gate passes
 before every commit.

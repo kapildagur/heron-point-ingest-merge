@@ -1,0 +1,25 @@
+@startuml
+!include style.puml
+title Package dependencies
+package "main" as main
+package "routers" as routers
+package "security" as security
+package "dependencies" as dependencies
+package "exception_handlers, middleware" as handlers
+package "schemas, responses" as schemas
+package "db, logging_config" as db
+package "config" as config
+package "domain" as domain
+main --> routers
+routers --> security
+routers --> dependencies
+routers --> schemas
+security --> dependencies
+dependencies --> db
+dependencies --> domain
+handlers --> schemas
+schemas --> domain
+db --> config
+db --> domain
+config --> domain
+@enduml

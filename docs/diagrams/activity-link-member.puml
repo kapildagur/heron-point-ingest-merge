@@ -1,0 +1,21 @@
+@startuml
+!include style.puml
+title Decide how a stored member links to a golden record
+start
+:Find stored members with the same last name and birth year;
+while (more neighbours?) is (yes)
+  if (phone equal and first names equivalent and nobody deceased?) then (yes)
+    :Collect its golden record for merging;
+  elseif (phone equal or first names equivalent?) then (yes)
+    :Record a review candidate;
+  else (no)
+  endif
+endwhile (no)
+if (any golden record collected?) then (yes)
+  :Target is the lowest id; absorb the others;
+else (no)
+  :Create a new golden record;
+endif
+:Rebuild the golden fields from all members;
+stop
+@enduml

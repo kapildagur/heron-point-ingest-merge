@@ -1,0 +1,39 @@
+@startuml
+!include style.puml
+title Building blocks of ingest-merge
+package "web (FastAPI)" {
+  [main: app factory and lifespan] as M
+  [routers] as R
+  [dependencies] as D
+  [security] as A
+  [exception_handlers, middleware] as E
+  [schemas, templates] as S
+}
+package "domain (no framework)" {
+  [IngestService] as IS
+  [MemberService] as MS
+  [normalise, matching, merge, ranking] as DOM
+  interface "IngestStore, MemberReader, UnitOfWork" as P
+}
+package "db" {
+  [Repositories] as REP
+  [Models and engine] as ENG
+  [Alembic revisions] as MIG
+}
+database "PostgreSQL" as DB
+M --> R
+R --> D
+R --> A
+R --> S
+D --> IS
+D --> MS
+D --> REP
+IS --> DOM
+MS --> DOM
+IS --> P
+MS --> P
+REP ..|> P
+REP --> ENG
+ENG --> DB
+MIG --> DB
+@enduml
