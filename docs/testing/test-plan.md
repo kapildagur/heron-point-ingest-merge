@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | Document | Test plan |
-| Version | 1.1 |
+| Version | 1.2 |
 | Status | Approved |
 | Owner | ingest-merge contributors |
 | Last updated | 2026-12-23 |
@@ -98,7 +98,7 @@ measured.
 | NFR-01 | Benchmark with a budget: not yet written, see section 8 |
 | NFR-02 | `test_logs_carry_no_member_data`, `test_a_validation_error_does_not_echo_the_input` |
 | NFR-03 | `test_two_concurrent_ingests_of_the_same_page_leave_one_copy_of_each_row` |
-| NFR-04 | `test_unusable_tenant_tokens_fail_start_up`, `test_start_fails_when_the_database_is_unreachable` |
+| NFR-04 | `test_unusable_tenant_tokens_fail_start_up`, `test_a_malformed_tenant_token_setting_explains_the_expected_format`, `test_start_fails_when_the_database_is_unreachable` |
 | NFR-05 | The coverage gate in CI |
 | NFR-06 | Reviewed in the architecture document |
 | NFR-07 | `test_upgrade_creates_the_schema_at_the_latest_revision`, `test_upgrading_twice_applies_nothing_the_second_time`, `test_downgrade_removes_everything_the_upgrade_created`, `test_revisions_form_one_linear_history`, `test_models_and_revisions_describe_the_same_schema` |

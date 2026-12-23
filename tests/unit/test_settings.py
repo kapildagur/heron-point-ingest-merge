@@ -83,3 +83,13 @@ def test_the_nickname_file_defaults_to_the_packaged_list(monkeypatch: pytest.Mon
     monkeypatch.setenv("INGEST_DATABASE_URL", URL)
     monkeypatch.setenv("INGEST_TENANT_TOKENS", TOKENS)
     assert load_settings().nickname_file is None
+
+
+def test_a_malformed_tenant_token_setting_explains_the_expected_format(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("INGEST_DATABASE_URL", URL)
+    monkeypatch.setenv("INGEST_TENANT_TOKENS", "a-bare-token-without-json")
+    with pytest.raises(ConfigurationError, match=r"must be valid JSON.*tenant-id") as raised:
+        load_settings()
+    assert "a-bare-token-without-json" not in str(raised.value)

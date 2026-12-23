@@ -15,6 +15,10 @@ __all__ = ["Settings", "load_settings"]
 
 _MAX_TENANT_LENGTH = 64
 _MIN_TOKEN_LENGTH = 16
+_JSON_HINT = (
+    "A structured setting such as INGEST_TENANT_TOKENS must be valid JSON, "
+    'for example {"tenant-id": "a-long-random-token"}'
+)
 
 
 class Settings(BaseSettings):
@@ -72,8 +76,8 @@ def load_settings() -> Settings:
     try:
         settings = Settings()  # type: ignore[call-arg]  # pydantic-settings fills required fields from the environment
     except SettingsError as error:
-        # The message names the variable and never its value.
-        message = f"Invalid configuration: {error}"
+        # The message names the setting and never its value.
+        message = f"Invalid configuration: {error}. {_JSON_HINT}"
         raise ConfigurationError(message) from error
     except ValidationError as error:
         fields = ", ".join(".".join(str(part) for part in item["loc"]) for item in error.errors())
