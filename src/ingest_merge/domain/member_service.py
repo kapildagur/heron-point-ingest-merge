@@ -18,7 +18,7 @@ if TYPE_CHECKING:
 
 __all__ = ["RANKING_VERSION", "TODAYS_LIMIT", "MemberService"]
 
-RANKING_VERSION = "deadline-weighted-v1"
+RANKING_VERSION = "deadline-bucket-v1"
 TODAYS_LIMIT = 20
 
 
@@ -72,10 +72,12 @@ class MemberService:
         as_of: dt.date | None = None,
         limit: int = TODAYS_LIMIT,
     ) -> TodaysTwenty:
-        """Rank the contactable records by the worklist score plus the deadline weight.
+        """Rank the contactable records, those with an urgent gap first.
 
-        Each urgent gap adds the deadline weight, and records that may not be contacted are never
-        selected, so a deadline cannot bring one back. `as_of` fixes the day for a repeatable list.
+        Every record with an open gap closing in under the window goes ahead of every record
+        without one. Inside each group the order is the worklist order. Records that may not be
+        contacted are never selected, so a deadline cannot bring one back. `as_of` fixes the day
+        for a repeatable list, and turning the bucket off gives the worklist order.
         """
         views = await self._reader.contactable(tenant, care_manager)
         now = self._clock()
@@ -91,9 +93,10 @@ class MemberService:
                 day,
                 self._weights.deadline_window_days,
             )
-            points = score(view.fields, now, self._weights, urgent_gaps=len(urgent))
+            points = score(view.fields, now, self._weights)
             scored.append((points, view, urgent, overdue))
-        scored.sort(key=lambda item: (-item[0], item[1].golden_id))
+        first = self._weights.deadline_first
+        scored.sort(key=lambda item: (not (first and item[2]), -item[0], item[1].golden_id))
         items = tuple(
             TodayEntry(view, rank, points, urgent, overdue)
             for rank, (points, view, urgent, overdue) in enumerate(scored[:limit], start=1)

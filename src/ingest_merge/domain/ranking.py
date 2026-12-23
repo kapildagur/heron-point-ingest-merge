@@ -25,18 +25,12 @@ class RankingWeights:
     recent_contact_penalty: float = 8.0
     consent_unknown_penalty: float = 6.0
     unusable_phone_penalty: float = 15.0
-    deadline: float = 20.0
+    deadline_first: bool = True
     deadline_window_days: int = 30
 
 
-def score(
-    golden: GoldenFields, now: dt.datetime, weights: RankingWeights, urgent_gaps: int = 0
-) -> float:
-    """Return the score; a higher value comes first. Callers exclude do-not-contact records.
-
-    Each urgent gap adds the deadline weight. With no urgent gaps, or a weight of 0, the score is
-    the one the worklist uses.
-    """
+def score(golden: GoldenFields, now: dt.datetime, weights: RankingWeights) -> float:
+    """Return the score; a higher value comes first. Callers exclude do-not-contact records."""
     total = weights.risk * _RISK_POINTS.get(golden.risk_level or "", 0)
     total += weights.gap * len(golden.open_gaps)
     if golden.last_contact_at is None:
@@ -47,4 +41,4 @@ def score(
         total -= weights.consent_unknown_penalty
     if golden.phone is None or golden.last_contact_outcome == "wrong_number":
         total -= weights.unusable_phone_penalty
-    return total + weights.deadline * urgent_gaps
+    return total

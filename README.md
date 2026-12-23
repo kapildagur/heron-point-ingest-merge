@@ -15,10 +15,10 @@ Documentation: [docs/index.md](docs/index.md). Build the site with `make docs`.
 * Keeps do-not-contact absolute. Any source that says opted out, or deceased, suppresses the
   member, and no later snapshot or merge clears it.
 * Serves lookup by source key, search by care manager, and a ranked worklist per care manager.
-* Serves a "today's 20" per care manager that weights up gaps whose close-by date is under 30
-  days away. Load the dates with `POST /v1/ingest/gap-deadlines` (a CSV of `member_key`,
-  `measure`, `close_by`). Each urgent gap adds 20 points. Setting
-  `INGEST_RANK_DEADLINE_WEIGHT=0` returns the worklist order without a deployment.
+* Serves a "today's 20" per care manager that puts members with a gap closing in under 30
+  days ahead of everyone else, and keeps the worklist order inside each group. Load the dates
+  with `POST /v1/ingest/gap-deadlines` (a CSV of `member_key`, `measure`, `close_by`). Setting
+  `INGEST_RANK_DEADLINE_FIRST=false` returns the worklist order without a deployment.
 * Isolates tenants by credential: a bearer token identifies exactly one tenant.
 * Reports ingest runs, counts, flags and rejected rows on a status page.
 

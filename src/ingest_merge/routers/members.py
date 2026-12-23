@@ -153,9 +153,9 @@ async def todays_20(
 ) -> TodaysTwentyOut:
     """Rank the care manager's contactable members for the day.
 
-    The score is the worklist score plus the deadline weight for each open gap whose deadline is
-    0 to 29 days after the as-of date. Members who may not be contacted are never listed, and
-    `GET .../worklist` keeps its own order.
+    Members with an open gap whose deadline is 0 to 29 days after the as-of date come first. Inside
+    each group the order is the worklist order. Members who may not be contacted are never
+    listed, and `GET .../worklist` keeps its own order.
     """
     result = await service.todays_20(tenant, care_manager, as_of=as_of, limit=limit)
     notes = {entry.rank: _notes(golden_out(entry.view)) for entry in result.items}

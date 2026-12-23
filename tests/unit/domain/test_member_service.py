@@ -140,15 +140,15 @@ async def test_todays_20_ignores_a_deadline_for_a_gap_that_is_not_open() -> None
     assert entry.urgent_gaps == ()
 
 
-async def test_todays_20_counts_each_urgent_gap() -> None:
+async def test_inside_the_closing_group_the_worklist_score_decides() -> None:
     views = [
-        _view(1, "A-1", open_gaps=("CBP", "COL-E")),
-        _view(2, "B-2", open_gaps=("CBP", "COL-E")),
+        _view(1, "A-1", risk_level="Low", open_gaps=("CBP",)),
+        _view(2, "B-2", risk_level="High", open_gaps=("CBP",)),
+        _view(3, "C-3", risk_level="Very High", open_gaps=("CBP",)),
     ]
-    service = _todays(views, {1: {"CBP": SOON, "COL-E": SOON}, 2: {"CBP": SOON}})
+    service = _todays(views, {1: {"CBP": SOON}, 2: {"CBP": SOON}})
     items = (await service.todays_20("t", "Huang J.", as_of=TODAY)).items
-    assert [e.view.golden_id for e in items] == [1, 2]
-    assert items[0].score - items[1].score == 20.0
+    assert [e.view.golden_id for e in items] == [2, 1, 3]
 
 
 async def test_an_overdue_deadline_adds_nothing_and_is_reported() -> None:
@@ -166,23 +166,31 @@ async def test_todays_20_returns_at_most_the_limit_and_states_the_day_and_the_ru
     assert (result.as_of, result.ranking, result.limit) == (TODAY, RANKING_VERSION, 20)
 
 
-async def test_a_zero_deadline_weight_gives_the_worklist_order() -> None:
+async def test_turning_the_bucket_off_gives_the_worklist_order() -> None:
     views = [_view(1, "A-1", risk_level="Low"), _view(2, "B-2", risk_level="Moderate")]
     deadlines = {1: {"CBP": SOON}}
-    off = _todays(views, deadlines, deadline=0.0)
+    off = _todays(views, deadlines, deadline_first=False)
     on = _todays(views, deadlines)
     worklist = [r.view.golden_id for r in await off.worklist("t", "Huang J.", limit=20)]
     without = await off.todays_20("t", "Huang J.", as_of=TODAY)
-    with_weight = await on.todays_20("t", "Huang J.", as_of=TODAY)
+    with_bucket = await on.todays_20("t", "Huang J.", as_of=TODAY)
     assert [e.view.golden_id for e in without.items] == worklist == [2, 1]
-    assert [e.view.golden_id for e in with_weight.items] == [1, 2]
+    assert [e.view.golden_id for e in with_bucket.items] == [1, 2]
 
 
-async def test_todays_20_keeps_clinical_risk_ahead_of_a_single_deadline() -> None:
+async def test_a_low_risk_member_with_a_closing_gap_outranks_a_very_high_risk_one() -> None:
     views = [_view(1, "A-1", risk_level="Low"), _view(2, "B-2", risk_level="Very High")]
     service = _todays(views, {1: {"CBP": SOON}})
     items = (await service.todays_20("t", "Huang J.", as_of=TODAY)).items
-    assert [e.view.golden_id for e in items] == [2, 1]
+    assert [e.view.golden_id for e in items] == [1, 2]
+
+
+async def test_the_score_does_not_include_the_deadline() -> None:
+    views = [_view(1, "A-1")]
+    service = _todays(views, {1: {"CBP": SOON}})
+    entry = (await service.todays_20("t", "Huang J.", as_of=TODAY)).items[0]
+    worklist = (await service.worklist("t", "Huang J.", limit=20))[0]
+    assert entry.score == worklist.score
 
 
 async def test_todays_20_pins_the_order_of_a_known_set() -> None:
@@ -196,8 +204,8 @@ async def test_todays_20_pins_the_order_of_a_known_set() -> None:
     service = _todays(views, deadlines)
     items = (await service.todays_20("t", "Huang J.", as_of=TODAY)).items
     assert [(e.view.golden_id, e.score) for e in items] == [
-        (2, 63.0),
-        (4, 48.0),
+        (4, 28.0),
+        (2, 23.0),
         (3, 38.0),
         (1, 28.0),
     ]

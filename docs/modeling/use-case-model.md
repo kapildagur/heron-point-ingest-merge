@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | Document | Use case model |
-| Version | 1.1 |
+| Version | 1.2 |
 | Status | Approved |
 | Owner | ingest-merge contributors |
 | Last updated | 2026-12-23 |
@@ -138,14 +138,16 @@ Main flow:
 1. The caller names the care manager, and optionally an as-of date.
 2. The system selects the records that may be contacted.
 3. The system finds each record's urgent gaps from the loaded deadlines.
-4. The system scores each record and adds the deadline weight for each urgent gap.
-5. The system returns the 20 highest, each with its urgent gaps, the as-of date and the ranking
-   version.
+4. The system puts records with an urgent gap ahead of the rest and orders each group by the
+   worklist score.
+5. The system returns the first 20, each with its urgent gaps and group, the as-of date and the
+   ranking version.
 
 Alternate flows:
 
 * 2a. A record is do-not-contact. The system leaves it out, whatever its deadlines.
-* 3a. A deadline is for a gap that is not open, or is already past. It adds nothing.
+* 3a. A deadline is for a gap that is not open, or is already past. It does not put the record
+  in the first group.
 
 ### UC-09 Load gap deadlines
 

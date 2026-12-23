@@ -366,11 +366,12 @@ DEADLINE_LOAD_EXAMPLE: dict[str, Any] = {
 TODAYS_EXAMPLE: dict[str, Any] = {
     "care_manager": "Huang J.",
     "as_of": "2026-12-23",
-    "ranking": "deadline-weighted-v1",
+    "ranking": "deadline-bucket-v1",
     "limit": 20,
     "items": [
         {
             **WORKLIST_EXAMPLE,
+            "bucket": "closing_soon",
             "urgent_gaps": [{"measure": "COL-E", "close_by": "2027-01-21", "days_left": 29}],
         }
     ],

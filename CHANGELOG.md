@@ -38,8 +38,9 @@ All notable changes are recorded here. The format follows
 - The API documents every request, success response and error response with a typed schema,
   field descriptions and examples from the shared sample. The named examples include the error
   cases, so each can be run from Swagger.
-- `GET /v1/care-managers/{care_manager}/todays-20` ranks a care manager's contactable members by
-  the worklist score plus 20 points per open gap that closes in under 30 days. Its response names
+- `GET /v1/care-managers/{care_manager}/todays-20` ranks a care manager's contactable members with
+  those who have an open gap closing in under 30 days first, and the worklist order inside each
+  group. Its response names
   the as-of date and the ranking version. `POST /v1/ingest/gap-deadlines` loads the close-by dates
   from a CSV, idempotently. The existing endpoints are unchanged.
 - Design documents: research, use cases, domain model, architecture, decisions, detailed design

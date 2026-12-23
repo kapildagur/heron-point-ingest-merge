@@ -3,14 +3,9 @@ from __future__ import annotations
 import datetime as dt
 
 import pytest
-from hypothesis import given
-from hypothesis import strategies as st
 
 from ingest_merge.domain.deadlines import parse_gap_deadlines, split_gaps
 from ingest_merge.domain.errors import InvalidDeadlineFileError
-from ingest_merge.domain.merge import build_golden
-from ingest_merge.domain.ranking import RankingWeights, score
-from tests.unit.domain.factories import member
 
 HEADER = "member_key,measure,close_by\n"
 TODAY = dt.date(2026, 12, 23)
@@ -88,27 +83,3 @@ def test_urgent_gaps_are_listed_nearest_first() -> None:
     deadlines = {"CBP": TODAY + dt.timedelta(days=20), "COL-E": TODAY + dt.timedelta(days=5)}
     urgent, _ = split_gaps(["CBP", "COL-E"], deadlines, TODAY, 30)
     assert [g.measure for g in urgent] == ["COL-E", "CBP"]
-
-
-def test_each_urgent_gap_adds_the_deadline_weight_to_the_score() -> None:
-    golden = build_golden([member()])
-    now = dt.datetime(2026, 12, 23, tzinfo=dt.UTC)
-    weights = RankingWeights()
-    assert score(golden, now, weights, urgent_gaps=2) - score(golden, now, weights) == 40.0
-
-
-def test_a_zero_weight_leaves_the_score_unchanged() -> None:
-    golden = build_golden([member()])
-    now = dt.datetime(2026, 12, 23, tzinfo=dt.UTC)
-    weights = RankingWeights(deadline=0.0)
-    assert score(golden, now, weights, urgent_gaps=3) == score(golden, now, weights)
-
-
-@given(st.integers(min_value=0, max_value=5))
-def test_more_urgent_gaps_never_lower_the_score(urgent: int) -> None:
-    golden = build_golden([member()])
-    now = dt.datetime(2026, 12, 23, tzinfo=dt.UTC)
-    weights = RankingWeights()
-    assert score(golden, now, weights, urgent_gaps=urgent + 1) >= score(
-        golden, now, weights, urgent_gaps=urgent
-    )

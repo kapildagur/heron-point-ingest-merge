@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | Document | Software requirements specification |
-| Version | 1.4 |
+| Version | 1.5 |
 | Status | Approved |
 | Owner | ingest-merge contributors |
 | Last updated | 2026-12-23 |
@@ -111,8 +111,8 @@ Priority is M (must), S (should) or C (could).
 | API-07 | A request without a valid credential shall be refused with `401`. | M | 0.2 |
 | API-08 | Every error response shall be an RFC 9457 problem document that holds no member data. | M | 0.2 |
 | API-09 | A request body larger than the configured limit shall be refused with `413` before it is read in full. | M | 0.2 |
-| API-11 | `GET /v1/care-managers/{care_manager}/todays-20` shall return at most 20 contactable records of the care manager, ranked by the existing score plus the deadline weight, each with its urgent gaps, and the response shall state the as-of date and the ranking version. | M | 0.2 |
-| API-12 | Every urgent gap shall add the deadline weight to the score of its record. A deadline for a gap that is not open, and a deadline already passed, shall add nothing. A weight of 0 shall give today's 20 the order of the existing worklist. | M | 0.2 |
+| API-11 | `GET /v1/care-managers/{care_manager}/todays-20` shall return at most 20 contactable records of the care manager, with every record that has an urgent gap ahead of every record that has none, and the worklist order inside each group, each entry with its urgent gaps and its group, and the response shall state the as-of date and the ranking version. | M | 0.2 |
+| API-12 | A record with an urgent gap shall rank ahead of every record without one, whatever their risk. A deadline for a gap that is not open, and a deadline already passed, shall not put a record in the first group. Setting `INGEST_RANK_DEADLINE_FIRST` to false shall give today's 20 the order of the existing worklist. | M | 0.2 |
 | API-13 | The responses of every operation that existed before today's 20 shall not change. | M | 0.2 |
 | API-10 | Every operation shall document its request, its success response and every error response it can return, each with a typed schema, a description of each field and an example taken from the shared sample. The named examples shall do what they say. | S | 0.2 |
 

@@ -106,7 +106,7 @@ def test_the_response_names_the_day_and_the_ranking_version_and_holds_the_limit(
     result = _todays(api)
     assert (result["as_of"], result["ranking"], result["limit"]) == (
         AS_OF,
-        "deadline-weighted-v1",
+        "deadline-bucket-v1",
         20,
     )
     assert len(result["items"]) == 20

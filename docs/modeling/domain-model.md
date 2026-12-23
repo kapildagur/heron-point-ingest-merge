@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | Document | Domain model |
-| Version | 1.2 |
+| Version | 1.3 |
 | Status | Approved |
 | Owner | ingest-merge contributors |
 | Last updated | 2026-12-23 |
@@ -49,7 +49,7 @@ builds on the use case model.
 | DR-09 | A golden record is consent unknown only when its opt-out is unknown and it is not do-not-contact. |
 | DR-10 | A merge is a link. Removing the link and rebuilding restores the separate records. |
 | DR-11 | Two first names are nickname-equivalent when they are equal or both belong to the same formal name. A shared nickname does not make two formal names equivalent. |
-| DR-12 | A gap is urgent when it is open and its deadline is 0 to 29 days after the as-of date. A deadline for a gap that is not open, or already past, never makes a record rank higher. |
+| DR-12 | A gap is urgent when it is open and its deadline is 0 to 29 days after the as-of date. A record with an urgent gap ranks ahead of every record without one. A deadline for a gap that is not open, or already past, never puts a record in that group. |
 
 ## 4. Lifecycle of contactability
 

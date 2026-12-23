@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import datetime as dt
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -101,7 +101,13 @@ class TodaysEntry(GoldenOut):
     """A golden record on today's 20."""
 
     rank: int = Field(description="Position on the list, from 1.")
-    score: float = Field(description="The worklist score plus the deadline weight per urgent gap.")
+    score: float = Field(
+        description="The worklist score. It orders members inside their group. The deadline "
+        "is not part of it."
+    )
+    bucket: Literal["closing_soon", "standard"] = Field(
+        description="`closing_soon` for a member with an urgent gap. These come first."
+    )
     urgent_gaps: list[UrgentGapOut] = Field(
         description="Open gaps whose deadline is 0 to 29 days after the as-of date."
     )
@@ -172,6 +178,7 @@ def todays_out(result: TodaysTwenty, notes: dict[int, list[str]]) -> TodaysTwent
                 **base.model_dump(),
                 rank=entry.rank,
                 score=entry.score,
+                bucket="closing_soon" if entry.urgent_gaps else "standard",
                 urgent_gaps=_urgent_out(entry.urgent_gaps),
                 notes=extra,
             )

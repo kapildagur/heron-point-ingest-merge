@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | Accepted |
+| Status | Superseded by ADR-0013 |
 | Date | 2026-12-23 |
 
 ## Context

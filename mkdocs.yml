@@ -45,6 +45,7 @@ nav:
       - 0010: adr/0010-run-the-first-beta-on-the-render-free-tier.md
       - 0011: adr/0011-use-sqlalchemy-async-models-with-alembic-autogenerate.md
       - 0012: adr/0012-weight-deadlines-in-a-new-versioned-view.md
+      - 0013: adr/0013-put-closing-gaps-in-a-group-ahead-of-the-rest.md
   - Design: design/detailed-design.md
   - Testing: testing/test-plan.md
   - Development: development/development-guide.md
