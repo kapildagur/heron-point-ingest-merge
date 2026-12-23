@@ -1,0 +1,12 @@
+# Adds the development container to the services in ../compose.yaml.
+services:
+  dev:
+    image: mcr.microsoft.com/devcontainers/python:3.12
+    command: sleep infinity
+    volumes:
+      - ..:/workspace:cached
+    environment:
+      INGEST_DATABASE_URL: postgresql://ingest:${POSTGRES_PASSWORD:-ingest-local-only}@db:5432/ingest
+    depends_on:
+      db:
+        condition: service_healthy

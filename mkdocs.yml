@@ -1,0 +1,45 @@
+site_name: ingest-merge
+site_description: Ingests member exports, merges them into one record per member and serves it over an API.
+strict: true
+theme:
+  name: material
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle: { icon: material/weather-night, name: Switch to dark mode }
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle: { icon: material/weather-sunny, name: Switch to light mode }
+  features: [navigation.sections, content.code.copy]
+markdown_extensions:
+  - tables
+  - toc: { permalink: true }
+  - pymdownx.snippets: { base_path: ["."], check_paths: true }
+  - pymdownx.superfences
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [src]
+          options: { docstring_style: google, show_root_heading: true }
+nav:
+  - Home: index.md
+  - Requirements:
+      - Software requirements: requirements/software-requirements.md
+  - Decisions:
+      - Index: adr/index.md
+      - ADR 1: adr/0001-look-up-a-member-with-a-post-body.md
+      - ADR 2: adr/0002-store-members-in-postgresql.md
+      - ADR 3: adr/0003-do-not-contact-overrides-every-other-rule.md
+      - ADR 4: adr/0004-a-blank-opt-out-is-contactable-and-flagged.md
+      - ADR 5: adr/0005-union-gaps-and-flag-field-conflicts.md
+      - ADR 6: adr/0006-ingest-a-page-once-by-its-keys.md
+  - Development:
+      - Development guide: development/development-guide.md
+  - Reference:
+      - Public API: reference/api.md
+  - Project:
+      - Changelog: changelog.md
+      - Contributing: contributing.md
+      - Security: security.md

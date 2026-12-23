@@ -1,0 +1,124 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ingest-merge"
+version = "0.1.0"
+description = "Ingests member exports, merges them into one record per member and serves it over an API."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+authors = [{ name = "ingest-merge contributors" }]
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "psycopg[binary,pool]>=3.2",
+    "pydantic-settings>=2.5",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-cov>=6.0",
+    "pytest-benchmark>=5.0",
+    "hypothesis>=6.100",
+    "httpx2>=0.1",
+    "coverage>=7.10",
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "import-linter>=2.1",
+    "bandit>=1.8",
+    "pip-audit>=2.7",
+    "pre-commit>=4.0",
+]
+docs = [
+    "mkdocs-material>=9.5",
+    "mkdocstrings[python]>=0.27",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ingest_merge"]
+
+# ---------------------------------------------------------------- Ruff
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W", "F", "I", "N", "UP", "B", "A", "C4", "C90", "DTZ", "T20", "SIM", "TCH",
+    "PTH", "PL", "RUF", "S", "ANN", "D", "ERA", "PERF", "RET", "ARG", "FA", "ISC", "PT",
+]
+ignore = [
+    "D203",   # conflicts with D211
+    "D213",   # conflicts with D212
+    "COM812", # conflicts with the formatter
+    "ISC001", # conflicts with the formatter
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = [
+    "S101",    # assert is how pytest checks behaviour
+    "PLR2004", # expected values in assertions are literals
+    "D",       # test names are the documentation
+    "ANN",     # fixtures and tests are typed by mypy inference
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.flake8-type-checking]
+runtime-evaluated-base-classes = ["pydantic_settings.BaseSettings"]
+
+# ---------------------------------------------------------------- mypy
+[tool.mypy]
+strict = true
+python_version = "3.12"
+files = ["src", "tests"]
+warn_unreachable = true
+enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool"]
+
+# ---------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+minversion = "8.3"
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --strict-config"
+filterwarnings = ["error"]
+markers = [
+    "unit: logic in isolation (set by directory)",
+    "integration: real framework and real database (set by directory)",
+    "e2e: real server over the network (set by directory)",
+]
+
+# ------------------------------------------------------------ coverage
+[tool.coverage.run]
+branch = true
+source = ["ingest_merge"]
+patch = ["subprocess"]
+
+[tool.coverage.report]
+fail_under = 95
+show_missing = true
+exclude_also = ["if TYPE_CHECKING:"]
+
+# ------------------------------------------------------------- bandit
+[tool.bandit]
+exclude_dirs = ["tests", ".venv"]
+
+# ------------------------------------------------------ import-linter
+[tool.importlinter]
+root_package = "ingest_merge"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Layers: api, then infra, then core"
+type = "layers"
+layers = ["ingest_merge.api", "ingest_merge.infra", "ingest_merge.core"]
+
+[[tool.importlinter.contracts]]
+name = "The core imports no web framework, driver or settings library"
+type = "forbidden"
+source_modules = ["ingest_merge.core"]
+forbidden_modules = ["fastapi", "starlette", "uvicorn", "psycopg", "psycopg_pool", "pydantic_settings"]

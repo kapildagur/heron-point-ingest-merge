@@ -1,0 +1,13 @@
+config:
+  line-length:
+    line_length: 100
+    code_blocks: false
+    tables: false
+ignores:
+  - ".venv/**"
+  - ".tmp/**"
+  - "site/**"
+  # Snippet includes and the pull request template start without a heading by design.
+  - "docs/contributing.md"
+  - "docs/security.md"
+  - ".github/pull_request_template.md"

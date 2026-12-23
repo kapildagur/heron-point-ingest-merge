@@ -1,0 +1,13 @@
+.git
+.venv
+.tmp
+.mypy_cache
+.ruff_cache
+.pytest_cache
+.coverage*
+htmlcov
+dist
+tests
+.devcontainer
+.github
+**/__pycache__

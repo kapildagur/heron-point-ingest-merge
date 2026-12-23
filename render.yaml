@@ -1,0 +1,22 @@
+# Render Blueprint: the API container and its PostgreSQL database.
+services:
+  - type: web
+    runtime: docker
+    name: ingest-merge
+    plan: free
+    region: oregon
+    healthCheckPath: /health/live
+    envVars:
+      - key: PORT
+        value: "8000"
+      - key: INGEST_DATABASE_URL
+        fromDatabase:
+          name: ingest-merge-db
+          property: connectionString
+      - key: INGEST_LOG_LEVEL
+        value: INFO
+
+databases:
+  - name: ingest-merge-db
+    plan: free
+    region: oregon

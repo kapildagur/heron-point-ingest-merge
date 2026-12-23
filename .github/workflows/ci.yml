@@ -1,0 +1,87 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --frozen
+      - run: make lint
+      - run: make type
+      - run: make arch
+      - run: make security
+      - run: make audit
+      - uses: DavidAnson/markdownlint-cli2-action@v19
+
+  test:
+    needs: static
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13"]
+    services:
+      db:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: ingest
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: ingest
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U ingest -d ingest"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      INGEST_DATABASE_URL: postgresql://ingest:ci-only@localhost:5432/ingest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          python-version: ${{ matrix.python-version }}
+      - run: uv sync --frozen
+      - run: make test-all
+
+  package:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: make build
+      - name: Install the wheel into a clean environment
+        run: |
+          uv venv .tmp/clean
+          uv pip install --python .tmp/clean/bin/python dist/*.whl
+          .tmp/clean/bin/python -c "import ingest_merge; print(ingest_merge.__version__)"
+      - run: make image
+
+  docs:
+    needs: static
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --frozen --group docs
+      - run: make docs
+      - name: Fail when a committed diagram differs from its source
+        run: |
+          make diagrams
+          git diff --exit-code -- docs/diagrams

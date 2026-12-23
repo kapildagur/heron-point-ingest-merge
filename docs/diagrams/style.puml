@@ -1,0 +1,5 @@
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam roundCorner 6
+skinparam ArrowColor #444444
+skinparam BackgroundColor transparent
