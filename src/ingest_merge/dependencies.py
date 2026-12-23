@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Annotated
 from fastapi import Depends, Request
 
 from ingest_merge.db.repositories import SqlAlchemyMemberReader, SqlAlchemyUnitOfWork
+from ingest_merge.domain.deadline_service import DeadlineService
 from ingest_merge.domain.ingest_service import IngestService
 from ingest_merge.domain.member_service import MemberService
 
@@ -17,12 +18,14 @@ if TYPE_CHECKING:
     from ingest_merge.domain.nicknames import NicknameDirectory
 
 __all__ = [
+    "DeadlineServiceDep",
     "EngineDep",
     "IngestServiceDep",
     "MemberServiceDep",
     "NicknamesDep",
     "SessionFactoryDep",
     "SettingsDep",
+    "get_deadline_service",
     "get_engine",
     "get_ingest_service",
     "get_member_service",
@@ -72,5 +75,11 @@ def get_member_service(sessions: SessionFactoryDep, settings: SettingsDep) -> Me
     return MemberService(SqlAlchemyMemberReader(sessions), settings.ranking_weights())
 
 
+def get_deadline_service(sessions: SessionFactoryDep) -> DeadlineService:
+    """Build the deadline loading use case over the SQLAlchemy unit of work."""
+    return DeadlineService(SqlAlchemyUnitOfWork(sessions))
+
+
+DeadlineServiceDep = Annotated[DeadlineService, Depends(get_deadline_service)]
 IngestServiceDep = Annotated[IngestService, Depends(get_ingest_service)]
 MemberServiceDep = Annotated[MemberService, Depends(get_member_service)]

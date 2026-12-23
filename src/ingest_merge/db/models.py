@@ -26,6 +26,7 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 __all__ = [
     "Base",
+    "gap_deadline",
     "golden_record",
     "ingest_run",
     "rejected_row",
@@ -183,6 +184,17 @@ class ReviewCandidateRow(Base):
     )
 
 
+class GapDeadlineRow(Base):
+    """The date by which a member's gap on one measure should be closed."""
+
+    __tablename__ = "gap_deadline"
+
+    tenant: Mapped[str] = mapped_column(Text, primary_key=True)
+    member_key: Mapped[str] = mapped_column(Text, primary_key=True)
+    measure: Mapped[str] = mapped_column(Text, primary_key=True)
+    close_by: Mapped[dt.date] = mapped_column(Date)
+
+
 # Statements are built on the tables. The ORM identity map and lazy loading are not used.
 golden_record = cast("Table", GoldenRecordRow.__table__)
 source_member = cast("Table", SourceMemberRow.__table__)
@@ -190,3 +202,4 @@ ingest_run = cast("Table", IngestRunRow.__table__)
 row_flag = cast("Table", RowFlagRow.__table__)
 rejected_row = cast("Table", RejectedRowRow.__table__)
 review_candidate = cast("Table", ReviewCandidateRow.__table__)
+gap_deadline = cast("Table", GapDeadlineRow.__table__)

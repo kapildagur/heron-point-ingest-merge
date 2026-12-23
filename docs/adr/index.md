@@ -13,3 +13,4 @@
 | [0009](0009-report-errors-as-problem-details.md) | Report errors as problem details | Accepted |
 | [0010](0010-run-the-first-beta-on-the-render-free-tier.md) | Run the first beta on the Render free tier | Accepted |
 | [0011](0011-use-sqlalchemy-async-models-with-alembic-autogenerate.md) | Use SQLAlchemy async models with Alembic autogenerate | Accepted |
+| [0012](0012-weight-deadlines-in-a-new-versioned-view.md) | Weight deadlines in a new versioned view | Accepted |

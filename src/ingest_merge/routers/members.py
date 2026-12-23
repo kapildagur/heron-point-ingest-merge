@@ -2,19 +2,23 @@
 
 from __future__ import annotations
 
+import datetime as dt
 from typing import Annotated
 
 from fastapi import APIRouter, Body, Path, Query
 
 from ingest_merge.dependencies import MemberServiceDep
+from ingest_merge.domain.member_service import TODAYS_LIMIT
 from ingest_merge.exception_handlers import error_responses
 from ingest_merge.schemas.examples import LOOKUP_EXAMPLES
 from ingest_merge.schemas.members import (
     GoldenOut,
     LookupRequest,
     MemberPage,
+    TodaysTwentyOut,
     WorklistEntry,
     golden_out,
+    todays_out,
 )
 from ingest_merge.security import TenantDep
 
@@ -114,3 +118,45 @@ async def worklist(
             )
         )
     return entries
+
+
+@router.get(
+    "/care-managers/{care_manager}/todays-20",
+    summary="Get a care manager's today's 20",
+    operation_id="get_todays_20",
+    response_description="At most 20 entries, with the as-of date and the ranking version.",
+    responses=error_responses(401, 422, 503, 500, challenge="Bearer"),
+)
+async def todays_20(
+    tenant: TenantDep,
+    service: MemberServiceDep,
+    care_manager: Annotated[
+        str,
+        Path(
+            min_length=1,
+            max_length=100,
+            description="The care manager's name as it appears on the records.",
+            examples=["Huang J."],
+        ),
+    ],
+    as_of: Annotated[
+        dt.date | None,
+        Query(
+            description="The day to measure deadlines from. Today, in UTC, when omitted.",
+            examples=["2026-12-23"],
+        ),
+    ] = None,
+    limit: Annotated[
+        int,
+        Query(ge=1, le=TODAYS_LIMIT, description="Entries to return, at most 20.", examples=[20]),
+    ] = TODAYS_LIMIT,
+) -> TodaysTwentyOut:
+    """Rank the care manager's contactable members for the day.
+
+    The score is the worklist score plus the deadline weight for each open gap whose deadline is
+    0 to 29 days after the as-of date. Members who may not be contacted are never listed, and
+    `GET .../worklist` keeps its own order.
+    """
+    result = await service.todays_20(tenant, care_manager, as_of=as_of, limit=limit)
+    notes = {entry.rank: _notes(golden_out(entry.view)) for entry in result.items}
+    return todays_out(result, notes)

@@ -10,6 +10,9 @@ if TYPE_CHECKING:
     import datetime as dt
 
 __all__ = [
+    "DeadlineCounts",
+    "DeadlineLoad",
+    "GapDeadline",
     "GoldenFields",
     "GoldenView",
     "Neighbour",
@@ -20,7 +23,10 @@ __all__ = [
     "RunSummary",
     "SourceMember",
     "StatusReport",
+    "TodayEntry",
+    "TodaysTwenty",
     "UpsertOutcome",
+    "UrgentGap",
 ]
 
 
@@ -153,3 +159,62 @@ class StatusReport:
     flags: list[dict[str, Any]]
     rejects: list[dict[str, Any]]
     review_candidates: list[dict[str, Any]]
+
+
+@dataclass(frozen=True, slots=True)
+class GapDeadline:
+    """The date by which one member's gap on one measure should be closed."""
+
+    member_key: str
+    measure: str
+    close_by: dt.date
+
+
+@dataclass(frozen=True, slots=True)
+class UrgentGap:
+    """An open gap whose deadline is close, or already past."""
+
+    measure: str
+    close_by: dt.date
+    days_left: int
+
+
+@dataclass(frozen=True, slots=True)
+class DeadlineCounts:
+    """What storing a set of deadlines did."""
+
+    inserted: int
+    updated: int
+    unchanged: int
+    unknown_members: int
+
+
+@dataclass(frozen=True, slots=True)
+class DeadlineLoad:
+    """The outcome of loading one deadlines file."""
+
+    received: int
+    counts: DeadlineCounts
+    rejects: tuple[tuple[int, str], ...]
+
+
+@dataclass(frozen=True, slots=True)
+class TodayEntry:
+    """A golden record on today's 20, with the gaps that are closing."""
+
+    view: GoldenView
+    rank: int
+    score: float
+    urgent_gaps: tuple[UrgentGap, ...]
+    overdue_gaps: tuple[UrgentGap, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class TodaysTwenty:
+    """A care manager's list for one day, with the rule version that produced it."""
+
+    care_manager: str
+    as_of: dt.date
+    ranking: str
+    limit: int
+    items: tuple[TodayEntry, ...]

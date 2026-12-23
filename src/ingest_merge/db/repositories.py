@@ -19,6 +19,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import aggregate_order_by, insert
 
 from ingest_merge.db.models import (
+    gap_deadline,
     golden_record,
     ingest_run,
     rejected_row,
@@ -27,6 +28,7 @@ from ingest_merge.db.models import (
     source_member,
 )
 from ingest_merge.domain.models import (
+    DeadlineCounts,
     GoldenFields,
     GoldenView,
     Neighbour,
@@ -36,13 +38,14 @@ from ingest_merge.domain.models import (
 )
 
 if TYPE_CHECKING:
+    import datetime as dt
     from collections.abc import AsyncIterator, Sequence
 
     from sqlalchemy import ColumnElement, ScalarSelect, Select, Table
     from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
     from sqlalchemy.sql.dml import ReturningInsert
 
-    from ingest_merge.domain.models import RunRecord, UpsertOutcome
+    from ingest_merge.domain.models import GapDeadline, RunRecord, UpsertOutcome
 
 __all__ = ["SqlAlchemyIngestStore", "SqlAlchemyMemberReader", "SqlAlchemyUnitOfWork"]
 
@@ -306,6 +309,40 @@ class SqlAlchemyIngestStore:
             )
         return run_id
 
+    async def upsert_deadlines(
+        self, tenant: str, deadlines: Sequence[GapDeadline]
+    ) -> DeadlineCounts:
+        """Store the deadlines, replace a changed date, and count members not stored yet."""
+        counts = {"inserted": 0, "updated": 0, "unchanged": 0}
+        for item in deadlines:
+            insertion = insert(gap_deadline).values(
+                tenant=tenant, member_key=item.member_key, measure=item.measure,
+                close_by=item.close_by,
+            )  # fmt: skip
+            statement: ReturningInsert[Any] = insertion.on_conflict_do_update(
+                index_elements=[
+                    gap_deadline.c.tenant,
+                    gap_deadline.c.member_key,
+                    gap_deadline.c.measure,
+                ],
+                set_={"close_by": insertion.excluded.close_by},
+                where=gap_deadline.c.close_by.is_distinct_from(insertion.excluded.close_by),
+            ).returning(literal_column("(xmax = 0)").label("inserted"))
+            row = (await self._session.execute(statement)).first()
+            counts["unchanged" if row is None else ("inserted" if row.inserted else "updated")] += 1
+        keys = {item.member_key for item in deadlines}
+        known = set()
+        if keys:
+            found = await self._session.execute(
+                select(source_member.c.member_key).where(
+                    source_member.c.tenant == tenant, source_member.c.member_key.in_(keys)
+                )
+            )
+            known = {row[0] for row in found}
+        return DeadlineCounts(
+            counts["inserted"], counts["updated"], counts["unchanged"], len(keys - known)
+        )
+
 
 class SqlAlchemyUnitOfWork:
     """Opens one session and one transaction per ingest."""
@@ -366,6 +403,37 @@ class SqlAlchemyMemberReader:
                 golden_record.c.do_not_contact.is_(False),
             )
         )
+
+    async def deadlines_for(
+        self, tenant: str, golden_ids: Sequence[int]
+    ) -> dict[int, dict[str, dt.date]]:
+        """Return, per golden record and measure, the earliest deadline among its members."""
+        if not golden_ids:
+            return {}
+        query = (
+            select(
+                source_member.c.golden_id,
+                gap_deadline.c.measure,
+                func.min(gap_deadline.c.close_by).label("close_by"),
+            )
+            .join(
+                gap_deadline,
+                and_(
+                    gap_deadline.c.tenant == source_member.c.tenant,
+                    gap_deadline.c.member_key == source_member.c.member_key,
+                ),
+            )
+            .where(
+                source_member.c.tenant == tenant, source_member.c.golden_id.in_(list(golden_ids))
+            )
+            .group_by(source_member.c.golden_id, gap_deadline.c.measure)
+        )
+        async with self._sessions() as session:
+            rows = (await session.execute(query)).all()
+        result: dict[int, dict[str, dt.date]] = {}
+        for golden_id, measure, close_by in rows:
+            result.setdefault(golden_id, {})[measure] = close_by
+        return result
 
     async def status(self, tenant: str) -> StatusReport:
         """Return counts, recent runs, flag totals, rejects and review candidates."""

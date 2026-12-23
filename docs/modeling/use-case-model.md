@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | Document | Use case model |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Approved |
 | Owner | ingest-merge contributors |
 | Last updated | 2026-12-23 |
@@ -122,6 +122,52 @@ Alternate flows:
 
 * 2a. A record is do-not-contact. The system leaves it out.
 * 3a. A record has an unusable phone. The system ranks it lower and notes it.
+
+### UC-08 Get today's 20
+
+| Item | Content |
+| --- | --- |
+| Primary actor | Care manager, outreach agent |
+| Preconditions | The caller holds a valid tenant token |
+| Trigger | The caller asks for a care manager's today's 20 |
+| Postconditions | None |
+| Requirements | API-11, API-12, API-13, CNS-03 |
+
+Main flow:
+
+1. The caller names the care manager, and optionally an as-of date.
+2. The system selects the records that may be contacted.
+3. The system finds each record's urgent gaps from the loaded deadlines.
+4. The system scores each record and adds the deadline weight for each urgent gap.
+5. The system returns the 20 highest, each with its urgent gaps, the as-of date and the ranking
+   version.
+
+Alternate flows:
+
+* 2a. A record is do-not-contact. The system leaves it out, whatever its deadlines.
+* 3a. A deadline is for a gap that is not open, or is already past. It adds nothing.
+
+### UC-09 Load gap deadlines
+
+| Item | Content |
+| --- | --- |
+| Primary actor | Data steward |
+| Preconditions | The steward holds a valid tenant token |
+| Trigger | The steward sends the deadlines file |
+| Postconditions | Each readable row is stored |
+| Requirements | ING-11 |
+
+Main flow:
+
+1. The steward sends a CSV with the columns `member_key`, `measure` and `close_by`.
+2. The system reads each row and stores it, replacing a changed date.
+3. The system returns the counts of rows stored, unchanged, rejected and for unknown members.
+
+Alternate flows:
+
+* 1a. The header is wrong. The system refuses the file with `422`.
+* 2a. A row has a date that cannot be read. The system rejects the row with its reason and
+  keeps the others.
 
 ### UC-05 Review ingest status
 

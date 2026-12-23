@@ -6,6 +6,9 @@ from typing import Any
 
 __all__ = [
     "CLEAN_ROW",
+    "DEADLINE_CSV_EXAMPLES",
+    "DEADLINE_EXPECTED_STATUS",
+    "DEADLINE_LOAD_EXAMPLE",
     "DECEASED_ROW",
     "GOLDEN_EXAMPLE",
     "HEALTH_EXAMPLES",
@@ -17,6 +20,7 @@ __all__ = [
     "PROBLEM_EXAMPLES",
     "RUN_EXAMPLE",
     "STATUS_EXAMPLE",
+    "TODAYS_EXAMPLE",
     "WORKLIST_EXAMPLE",
 ]
 
@@ -319,4 +323,55 @@ PROBLEM_EXAMPLES: dict[int, dict[str, Any]] = {
 HEALTH_EXAMPLES: dict[str, dict[str, Any]] = {
     "ok": {"status": "ok"},
     "unavailable": {"status": "unavailable"},
+}
+
+DEADLINE_CSV_EXAMPLES: dict[str, dict[str, Any]] = {
+    "sample": {
+        "summary": "Deadlines from the shared sample, with its problems",
+        "description": (
+            "Load the sample pages first. The year-first date `2027/01/12` is read, the repeated "
+            "row changes nothing, `SYN-M-999901` is not a known member yet and is counted as "
+            "such, and `01/19/2027` is rejected because its format is ambiguous."
+        ),
+        "value": (
+            "member_key,measure,close_by\n"
+            "SYN-M-660776,CBP,2027-01-14\n"
+            "SYN-M-382063,COL-E,2027-01-21\n"
+            "SYN-M-565052,BCS-E,2027/01/12\n"
+            "SYN-M-386184,BCS-E,2027-01-08\n"
+            "SYN-M-386184,BCS-E,2027-01-08\n"
+            "SYN-M-999901,BCS-E,2027-01-06\n"
+            "SYN-M-524997,CBP,01/19/2027\n"
+        ),
+    },
+    "wrong_header": {
+        "summary": "Error: a file without the required columns",
+        "description": "Refused with 422. The columns must be member_key, measure and close_by.",
+        "value": "member,measure,date\nSYN-M-660776,CBP,2027-01-14\n",
+    },
+}
+
+DEADLINE_EXPECTED_STATUS: dict[str, int] = {"sample": 200, "wrong_header": 422}
+
+DEADLINE_LOAD_EXAMPLE: dict[str, Any] = {
+    "received": 7,
+    "inserted": 4,
+    "updated": 0,
+    "unchanged": 0,
+    "rejected": 1,
+    "unknown_members": 1,
+    "rejects": [{"row": 7, "reason": "invalid_close_by"}],
+}
+
+TODAYS_EXAMPLE: dict[str, Any] = {
+    "care_manager": "Huang J.",
+    "as_of": "2026-12-23",
+    "ranking": "deadline-weighted-v1",
+    "limit": 20,
+    "items": [
+        {
+            **WORKLIST_EXAMPLE,
+            "urgent_gaps": [{"measure": "COL-E", "close_by": "2027-01-21", "days_left": 29}],
+        }
+    ],
 }

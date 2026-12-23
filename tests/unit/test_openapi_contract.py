@@ -7,6 +7,7 @@ import pytest
 from ingest_merge.config import load_settings
 from ingest_merge.main import create_app
 from ingest_merge.schemas.admin import StatusOut
+from ingest_merge.schemas.deadlines import DeadlineLoadOut
 from ingest_merge.schemas.examples import (
     INGEST_EXPECTED_STATUS,
     INGEST_PAGE_EXAMPLES,
@@ -16,14 +17,20 @@ from ingest_merge.schemas.examples import (
 )
 from ingest_merge.schemas.health import HealthStatus
 from ingest_merge.schemas.ingest import MemberRowIn, PageIn, RunOut
-from ingest_merge.schemas.members import GoldenOut, LookupRequest, MemberPage, WorklistEntry
+from ingest_merge.schemas.members import (
+    GoldenOut,
+    LookupRequest,
+    MemberPage,
+    TodaysTwentyOut,
+    WorklistEntry,
+)
 from ingest_merge.schemas.problem import Problem
 
 pytestmark = pytest.mark.usefixtures("service_env")
 
 MODELS = [
     PageIn, LookupRequest, RunOut, GoldenOut, WorklistEntry, MemberPage, StatusOut, Problem,
-    HealthStatus,
+    HealthStatus, DeadlineLoadOut, TodaysTwentyOut,
 ]  # fmt: skip
 PROBLEM = "application/problem+json"
 

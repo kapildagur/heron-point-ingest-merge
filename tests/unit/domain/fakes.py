@@ -5,6 +5,8 @@ from contextlib import asynccontextmanager
 from typing import TYPE_CHECKING, Any
 
 from ingest_merge.domain.models import (
+    DeadlineCounts,
+    GapDeadline,
     GoldenFields,
     Neighbour,
     RunRecord,
@@ -27,6 +29,7 @@ class InMemoryBackend:
         self.candidates: set[tuple[str, str, str, str]] = set()
         self._last_id = 0
         self.fail_on_record_run = False
+        self.deadlines: dict[tuple[str, str, str], GapDeadline] = {}
 
     @asynccontextmanager
     async def __call__(self) -> AsyncIterator[InMemoryBackend]:
@@ -99,6 +102,24 @@ class InMemoryBackend:
             raise RuntimeError(message)
         self.runs.append(run)
         return len(self.runs)
+
+    async def upsert_deadlines(
+        self, tenant: str, deadlines: Sequence[GapDeadline]
+    ) -> DeadlineCounts:
+        counts = {"inserted": 0, "updated": 0, "unchanged": 0}
+        for item in deadlines:
+            key = (tenant, item.member_key, item.measure)
+            stored = self.deadlines.get(key)
+            outcome = (
+                "inserted" if stored is None else ("unchanged" if stored == item else "updated")
+            )
+            counts[outcome] += 1
+            self.deadlines[key] = item
+        known = {key for (t, key) in self.members if t == tenant}
+        unknown = {d.member_key for d in deadlines} - known
+        return DeadlineCounts(
+            counts["inserted"], counts["updated"], counts["unchanged"], len(unknown)
+        )
 
 
 def golden_count(backend: InMemoryBackend) -> int:

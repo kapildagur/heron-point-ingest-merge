@@ -7,7 +7,11 @@ from contextlib import AbstractAsyncContextManager
 from typing import TYPE_CHECKING, Protocol
 
 if TYPE_CHECKING:
+    import datetime as dt
+
     from ingest_merge.domain.models import (
+        DeadlineCounts,
+        GapDeadline,
         GoldenFields,
         GoldenView,
         Neighbour,
@@ -60,6 +64,11 @@ class IngestStore(Protocol):
     async def record_run(self, tenant: str, run: RunRecord) -> int:
         """Store the run with its flags and rejects, and return its id."""
 
+    async def upsert_deadlines(
+        self, tenant: str, deadlines: Sequence[GapDeadline]
+    ) -> DeadlineCounts:
+        """Store the deadlines, replacing a changed date, and count members not yet known."""
+
 
 UnitOfWork = Callable[[], AbstractAsyncContextManager[IngestStore]]
 
@@ -77,6 +86,11 @@ class MemberReader(Protocol):
 
     async def contactable(self, tenant: str, care_manager: str) -> list[GoldenView]:
         """Return the care manager's records that are not do-not-contact."""
+
+    async def deadlines_for(
+        self, tenant: str, golden_ids: Sequence[int]
+    ) -> dict[int, dict[str, dt.date]]:
+        """Return, per golden record and measure, the earliest deadline of its members."""
 
     async def status(self, tenant: str) -> StatusReport:
         """Return counts, recent runs, flags, rejects and review candidates."""

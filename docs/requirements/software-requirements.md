@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | Document | Software requirements specification |
-| Version | 1.3 |
+| Version | 1.4 |
 | Status | Approved |
 | Owner | ingest-merge contributors |
 | Last updated | 2026-12-23 |
@@ -31,6 +31,8 @@ meets it.
 | Consent unknown | The export has a blank `outreach_opt_out` for the person. |
 | Gap | A quality measure code in `open_gaps`: BCS-E, COL-E or CBP. |
 | Formal name | A first name that other first names are short for or spell differently, such as Michael for Mike. |
+| Gap deadline | The date by which a gap should be closed, given per member and measure. |
+| Urgent gap | An open gap whose deadline is 0 to 29 days after the as-of date. |
 | Nickname-equivalent | Two first names are equal, or both belong to the same formal name. Alex belongs to Alexander and to Alejandro, and those two are not equivalent. |
 
 ## 3. Users, environment and constraints
@@ -70,6 +72,7 @@ Priority is M (must), S (should) or C (could).
 | ING-07 | A page with an older snapshot date shall never overwrite a value from a newer one. | M | 0.2 |
 | ING-08 | Each ingest shall record a run with its page, time and counts of received, inserted, updated, unchanged, flagged and rejected rows. | M | 0.2 |
 | ING-09 | Claims shall be stored as events and shall never change a member's open gaps. | S | 0.3 |
+| ING-11 | The service shall accept gap deadlines as CSV with the columns `member_key`, `measure` and `close_by`, per tenant. A repeated row shall change nothing, a changed date shall replace the old one, and a row that cannot be read shall be rejected with its reason. A deadline for an unknown member shall be kept and counted. | M | 0.2 |
 | ING-10 | The service shall pull pages from the source API within 5 requests per second and honour `Retry-After`. | S | 0.3 |
 
 ### 4.2 Merge (MRG)
@@ -108,6 +111,9 @@ Priority is M (must), S (should) or C (could).
 | API-07 | A request without a valid credential shall be refused with `401`. | M | 0.2 |
 | API-08 | Every error response shall be an RFC 9457 problem document that holds no member data. | M | 0.2 |
 | API-09 | A request body larger than the configured limit shall be refused with `413` before it is read in full. | M | 0.2 |
+| API-11 | `GET /v1/care-managers/{care_manager}/todays-20` shall return at most 20 contactable records of the care manager, ranked by the existing score plus the deadline weight, each with its urgent gaps, and the response shall state the as-of date and the ranking version. | M | 0.2 |
+| API-12 | Every urgent gap shall add the deadline weight to the score of its record. A deadline for a gap that is not open, and a deadline already passed, shall add nothing. A weight of 0 shall give today's 20 the order of the existing worklist. | M | 0.2 |
+| API-13 | The responses of every operation that existed before today's 20 shall not change. | M | 0.2 |
 | API-10 | Every operation shall document its request, its success response and every error response it can return, each with a typed schema, a description of each field and an example taken from the shared sample. The named examples shall do what they say. | S | 0.2 |
 
 ### 4.5 Operations (OPS)

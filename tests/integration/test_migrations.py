@@ -19,6 +19,7 @@ if TYPE_CHECKING:
     from collections.abc import Iterator
 
 TABLES = {
+    "gap_deadline",
     "golden_record",
     "source_member",
     "ingest_run",
@@ -63,13 +64,13 @@ def _revision(url: str) -> str | None:
 def test_upgrade_creates_the_schema_at_the_latest_revision(isolated_url: str) -> None:
     upgrade_to_head(isolated_url)
     assert _tables(isolated_url) >= TABLES
-    assert _revision(isolated_url) == "0001"
+    assert _revision(isolated_url) == "0002"
 
 
 def test_upgrading_twice_applies_nothing_the_second_time(isolated_url: str) -> None:
     upgrade_to_head(isolated_url)
     upgrade_to_head(isolated_url)
-    assert _revision(isolated_url) == "0001"
+    assert _revision(isolated_url) == "0002"
 
 
 def test_downgrade_removes_everything_the_upgrade_created(isolated_url: str) -> None:
@@ -88,8 +89,8 @@ def test_downgrade_removes_everything_the_upgrade_created(isolated_url: str) -> 
 
 def test_revisions_form_one_linear_history() -> None:
     script = ScriptDirectory.from_config(alembic_config())
-    assert script.get_heads() == ["0001"]
-    assert [r.revision for r in script.walk_revisions()] == ["0001"]
+    assert script.get_heads() == ["0002"]
+    assert [r.revision for r in script.walk_revisions()] == ["0002", "0001"]
 
 
 def test_models_and_revisions_describe_the_same_schema(isolated_url: str) -> None:

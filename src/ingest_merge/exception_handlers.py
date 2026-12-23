@@ -13,6 +13,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from ingest_merge.domain.errors import (
     DatabaseUnavailableError,
+    InvalidDeadlineFileError,
     InvalidPageError,
     MemberNotFoundError,
 )
@@ -57,6 +58,12 @@ def install_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(InvalidPageError)
     async def _invalid_page(_request: Request, error: InvalidPageError) -> JSONResponse:
         return problem(422, "Invalid page", str(error))
+
+    @app.exception_handler(InvalidDeadlineFileError)
+    async def _invalid_deadlines(
+        _request: Request, error: InvalidDeadlineFileError
+    ) -> JSONResponse:
+        return problem(422, "Invalid deadlines file", str(error))
 
     @app.exception_handler(MemberNotFoundError)
     async def _not_found(_request: Request, error: MemberNotFoundError) -> JSONResponse:

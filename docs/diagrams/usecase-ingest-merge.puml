@@ -14,8 +14,13 @@ rectangle "ingest-merge" {
   usecase "UC-05 Review ingest status" as UC5
   usecase "UC-06 Review near matches" as UC6
   usecase "UC-07 Split a merge" as UC7
+  usecase "UC-08 Get today's 20" as UC8
+  usecase "UC-09 Load gap deadlines" as UC9
 }
 Source --> UC1
+Steward --> UC9
+Agent --> UC8
+CM --> UC8
 Agent --> UC2
 Agent --> UC4
 CM --> UC3

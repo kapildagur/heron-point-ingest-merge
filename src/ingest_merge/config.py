@@ -41,6 +41,8 @@ class Settings(BaseSettings):
     rank_recent_contact_penalty: float = Field(default=8.0, ge=0)
     rank_consent_unknown_penalty: float = Field(default=6.0, ge=0)
     rank_unusable_phone_penalty: float = Field(default=15.0, ge=0)
+    rank_deadline_weight: float = Field(default=20.0, ge=0)
+    rank_deadline_window_days: int = Field(default=30, ge=1, le=365)
 
     @field_validator("tenant_tokens")
     @classmethod
@@ -68,6 +70,8 @@ class Settings(BaseSettings):
             recent_contact_penalty=self.rank_recent_contact_penalty,
             consent_unknown_penalty=self.rank_consent_unknown_penalty,
             unusable_phone_penalty=self.rank_unusable_phone_penalty,
+            deadline=self.rank_deadline_weight,
+            deadline_window_days=self.rank_deadline_window_days,
         )
 
 

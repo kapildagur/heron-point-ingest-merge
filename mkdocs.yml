@@ -44,6 +44,7 @@ nav:
       - 0009: adr/0009-report-errors-as-problem-details.md
       - 0010: adr/0010-run-the-first-beta-on-the-render-free-tier.md
       - 0011: adr/0011-use-sqlalchemy-async-models-with-alembic-autogenerate.md
+      - 0012: adr/0012-weight-deadlines-in-a-new-versioned-view.md
   - Design: design/detailed-design.md
   - Testing: testing/test-plan.md
   - Development: development/development-guide.md

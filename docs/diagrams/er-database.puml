@@ -50,6 +50,13 @@ entity review_candidate {
   --
   reason : text
 }
+entity gap_deadline {
+  * tenant : text <<PK>>
+  * member_key : text <<PK>>
+  * measure : text <<PK>>
+  --
+  close_by : date
+}
 golden_record ||--o{ source_member
 ingest_run ||--o{ row_flag
 ingest_run ||--o{ rejected_row

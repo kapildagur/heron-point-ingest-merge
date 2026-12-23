@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | Document | Domain model |
-| Version | 1.1 |
+| Version | 1.2 |
 | Status | Approved |
 | Owner | ingest-merge contributors |
 | Last updated | 2026-12-23 |
@@ -28,6 +28,7 @@ builds on the use case model.
 | NicknameDirectory | Value object | Reference data that says which first names belong to the same formal name. |
 | IngestRun | Entity | The record of one page ingest, with its counts, flags and rejected rows. |
 | ReviewCandidate | Entity | A pair of members that nearly match and wait for a person. |
+| GapDeadline | Entity | The date by which one member's gap on one measure should be closed. |
 | ClaimEvent | Entity | A claim received for a member. Planned for 0.3. |
 | Matching | Domain service | Decides whether two members are the same person. |
 | Merging | Domain service | Builds the fields of a golden record from its members. |
@@ -48,6 +49,7 @@ builds on the use case model.
 | DR-09 | A golden record is consent unknown only when its opt-out is unknown and it is not do-not-contact. |
 | DR-10 | A merge is a link. Removing the link and rebuilding restores the separate records. |
 | DR-11 | Two first names are nickname-equivalent when they are equal or both belong to the same formal name. A shared nickname does not make two formal names equivalent. |
+| DR-12 | A gap is urgent when it is open and its deadline is 0 to 29 days after the as-of date. A deadline for a gap that is not open, or already past, never makes a record rank higher. |
 
 ## 4. Lifecycle of contactability
 

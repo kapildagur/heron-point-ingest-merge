@@ -7,12 +7,22 @@ from typing import TYPE_CHECKING
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from ingest_merge.schemas.examples import GOLDEN_EXAMPLE, WORKLIST_EXAMPLE
+from ingest_merge.schemas.examples import GOLDEN_EXAMPLE, TODAYS_EXAMPLE, WORKLIST_EXAMPLE
 
 if TYPE_CHECKING:
-    from ingest_merge.domain.models import GoldenView
+    from ingest_merge.domain.models import GoldenView, TodaysTwenty, UrgentGap
 
-__all__ = ["GoldenOut", "LookupRequest", "MemberPage", "WorklistEntry", "golden_out"]
+__all__ = [
+    "GoldenOut",
+    "LookupRequest",
+    "MemberPage",
+    "TodaysEntry",
+    "TodaysTwentyOut",
+    "UrgentGapOut",
+    "WorklistEntry",
+    "golden_out",
+    "todays_out",
+]
 
 _PHONE_DIGITS = 10
 
@@ -79,6 +89,41 @@ class MemberPage(BaseModel):
     offset: int = Field(description="The number of records skipped.")
 
 
+class UrgentGapOut(BaseModel):
+    """An open gap whose deadline is close."""
+
+    measure: str = Field(description="The quality measure code, such as COL-E.")
+    close_by: dt.date = Field(description="The date by which the gap should be closed.")
+    days_left: int = Field(description="Days from the as-of date to the deadline.")
+
+
+class TodaysEntry(GoldenOut):
+    """A golden record on today's 20."""
+
+    rank: int = Field(description="Position on the list, from 1.")
+    score: float = Field(description="The worklist score plus the deadline weight per urgent gap.")
+    urgent_gaps: list[UrgentGapOut] = Field(
+        description="Open gaps whose deadline is 0 to 29 days after the as-of date."
+    )
+    notes: list[str] = Field(
+        description="As on the worklist, plus `deadline_passed` when an open gap is overdue."
+    )
+
+
+class TodaysTwentyOut(BaseModel):
+    """A care manager's list for one day."""
+
+    model_config = ConfigDict(json_schema_extra={"examples": [TODAYS_EXAMPLE]})
+
+    care_manager: str = Field(description="The care manager the list is for.")
+    as_of: dt.date = Field(description="The day the deadlines were measured from.")
+    ranking: str = Field(
+        description="The version of the ranking rule. It changes when the rule changes."
+    )
+    limit: int = Field(description="The most entries the list holds.")
+    items: list[TodaysEntry] = Field(description="The entries, highest score first.")
+
+
 def _format_phone(digits: str | None) -> str | None:
     if digits is None or len(digits) != _PHONE_DIGITS:
         return digits
@@ -107,4 +152,34 @@ def golden_out(view: GoldenView) -> GoldenOut:
         do_not_contact=f.do_not_contact,
         consent_unknown=f.consent_unknown,
         conflicts=list(f.conflicts),
+    )
+
+
+def _urgent_out(gaps: tuple[UrgentGap, ...]) -> list[UrgentGapOut]:
+    return [
+        UrgentGapOut(measure=g.measure, close_by=g.close_by, days_left=g.days_left) for g in gaps
+    ]
+
+
+def todays_out(result: TodaysTwenty, notes: dict[int, list[str]]) -> TodaysTwentyOut:
+    """Convert today's 20 to its response model; `notes` holds the worklist notes by rank."""
+    items = []
+    for entry in result.items:
+        base = golden_out(entry.view)
+        extra = [*notes[entry.rank], *(["deadline_passed"] if entry.overdue_gaps else [])]
+        items.append(
+            TodaysEntry(
+                **base.model_dump(),
+                rank=entry.rank,
+                score=entry.score,
+                urgent_gaps=_urgent_out(entry.urgent_gaps),
+                notes=extra,
+            )
+        )
+    return TodaysTwentyOut(
+        care_manager=result.care_manager,
+        as_of=result.as_of,
+        ranking=result.ranking,
+        limit=result.limit,
+        items=items,
     )

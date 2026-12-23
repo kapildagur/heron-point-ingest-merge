@@ -5,13 +5,15 @@ from __future__ import annotations
 import logging
 from typing import Annotated
 
-from fastapi import APIRouter, Body, status
+from fastapi import APIRouter, Body, Request, status
 
-from ingest_merge.dependencies import IngestServiceDep
+from ingest_merge.dependencies import DeadlineServiceDep, IngestServiceDep
+from ingest_merge.domain.errors import InvalidDeadlineFileError
 from ingest_merge.domain.page import parse_page
 from ingest_merge.exception_handlers import error_responses
 from ingest_merge.logging_config import LOGGER_NAME
-from ingest_merge.schemas.examples import INGEST_PAGE_EXAMPLES
+from ingest_merge.schemas.deadlines import DeadlineLoadOut, deadline_load_out
+from ingest_merge.schemas.examples import DEADLINE_CSV_EXAMPLES, INGEST_PAGE_EXAMPLES
 from ingest_merge.schemas.ingest import PageIn, RunOut, run_out
 from ingest_merge.security import TenantDep
 
@@ -46,3 +48,36 @@ async def ingest_member_page(
         summary.unchanged, summary.flagged, summary.rejected,
     )  # fmt: skip
     return run_out(summary)
+
+
+@router.post(
+    "/gap-deadlines",
+    summary="Load gap deadlines from a CSV file",
+    operation_id="load_gap_deadlines",
+    response_description="What the load stored, left unchanged and refused.",
+    responses=error_responses(401, 413, 422, 503, 500, challenge="Bearer"),
+    openapi_extra={
+        "requestBody": {
+            "required": True,
+            "description": "A CSV file with the columns `member_key`, `measure` and `close_by`.",
+            "content": {
+                "text/csv": {"schema": {"type": "string"}, "examples": DEADLINE_CSV_EXAMPLES}
+            },
+        }
+    },
+)
+async def load_gap_deadlines(
+    request: Request, tenant: TenantDep, service: DeadlineServiceDep
+) -> DeadlineLoadOut:
+    """Store the close-by date of each member's gap per measure.
+
+    Sending the same file again changes nothing, and a changed date replaces the old one. A row
+    that cannot be read is refused with its reason and the others are kept. A deadline for a
+    member that is not stored yet is kept and counted in `unknown_members`.
+    """
+    try:
+        text = (await request.body()).decode("utf-8-sig")
+    except UnicodeDecodeError as error:
+        message = "The file is not UTF-8 text"
+        raise InvalidDeadlineFileError(message) from error
+    return deadline_load_out(await service.load(tenant, text))

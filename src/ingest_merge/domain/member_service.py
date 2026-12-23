@@ -5,8 +5,9 @@ from __future__ import annotations
 import datetime as dt
 from typing import TYPE_CHECKING
 
+from ingest_merge.domain.deadlines import split_gaps
 from ingest_merge.domain.errors import MemberNotFoundError
-from ingest_merge.domain.models import RankedMember
+from ingest_merge.domain.models import RankedMember, TodayEntry, TodaysTwenty
 from ingest_merge.domain.ranking import RankingWeights, score
 
 if TYPE_CHECKING:
@@ -15,7 +16,10 @@ if TYPE_CHECKING:
     from ingest_merge.domain.models import GoldenView, StatusReport
     from ingest_merge.domain.ports import MemberReader
 
-__all__ = ["MemberService"]
+__all__ = ["RANKING_VERSION", "TODAYS_LIMIT", "MemberService"]
+
+RANKING_VERSION = "deadline-weighted-v1"
+TODAYS_LIMIT = 20
 
 
 def _utc_now() -> dt.datetime:
@@ -59,6 +63,42 @@ class MemberService:
             key=lambda pair: (-pair[0], pair[1].golden_id),
         )
         return [RankedMember(v, rank, s) for rank, (s, v) in enumerate(scored[:limit], start=1)]
+
+    async def todays_20(
+        self,
+        tenant: str,
+        care_manager: str,
+        *,
+        as_of: dt.date | None = None,
+        limit: int = TODAYS_LIMIT,
+    ) -> TodaysTwenty:
+        """Rank the contactable records by the worklist score plus the deadline weight.
+
+        Each urgent gap adds the deadline weight, and records that may not be contacted are never
+        selected, so a deadline cannot bring one back. `as_of` fixes the day for a repeatable list.
+        """
+        views = await self._reader.contactable(tenant, care_manager)
+        now = self._clock()
+        day = as_of or now.date()
+        if as_of is not None:
+            now = dt.datetime.combine(as_of, dt.time(12), tzinfo=dt.UTC)
+        deadlines = await self._reader.deadlines_for(tenant, [v.golden_id for v in views])
+        scored = []
+        for view in views:
+            urgent, overdue = split_gaps(
+                view.fields.open_gaps,
+                deadlines.get(view.golden_id, {}),
+                day,
+                self._weights.deadline_window_days,
+            )
+            points = score(view.fields, now, self._weights, urgent_gaps=len(urgent))
+            scored.append((points, view, urgent, overdue))
+        scored.sort(key=lambda item: (-item[0], item[1].golden_id))
+        items = tuple(
+            TodayEntry(view, rank, points, urgent, overdue)
+            for rank, (points, view, urgent, overdue) in enumerate(scored[:limit], start=1)
+        )
+        return TodaysTwenty(care_manager, day, RANKING_VERSION, limit, items)
 
     async def status(self, tenant: str) -> StatusReport:
         """Return the ingest status of the tenant."""

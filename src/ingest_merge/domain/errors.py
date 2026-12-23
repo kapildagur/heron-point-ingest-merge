@@ -6,6 +6,7 @@ __all__ = [
     "ConfigurationError",
     "DatabaseUnavailableError",
     "IngestMergeError",
+    "InvalidDeadlineFileError",
     "InvalidPageError",
     "MemberNotFoundError",
     "ReferenceDataError",
@@ -34,3 +35,7 @@ class MemberNotFoundError(IngestMergeError):
 
 class ReferenceDataError(IngestMergeError):
     """A reference data file cannot be read or holds an invalid row."""
+
+
+class InvalidDeadlineFileError(IngestMergeError):
+    """A gap deadlines file is not a usable CSV."""
